@@ -37,9 +37,10 @@ Modules communicate through application interfaces and explicit events. Avoid di
 - PHP application deployed to a supported hosting account.
 - Web document root points only to the public directory.
 - MySQL/MariaDB database.
-- Composer dependencies installed during build/deployment where SSH/Composer is available; provide a documented alternative release artifact for hosts without shell access.
-- Cron-driven tasks where available; graceful manual/HTTP-safe fallback only for non-critical tasks.
-- No requirement for Docker, Redis, Node runtime or persistent workers.
+- Composer dependencies installed during build/deployment where SSH/Composer is available; provide a documented release artifact for hosts without shell access.
+- Cron-driven tasks where available; no persistent worker required for baseline functionality.
+- No requirement for Docker, Redis, Node runtime or a continuously running process.
+- Confirm required PHP extensions and document-root configuration before declaring a host compatible.
 
 ### VPS / private server
 - Same application package and database engine.
@@ -69,13 +70,21 @@ The application must not rely on a writable public directory. Store uploads, log
 - Minimize personal data and define retention/deletion workflows.
 - Encrypt secrets and sensitive provider credentials at rest where practical; never log them.
 
-## Technical baseline (provisional)
+## Selected technical baseline
 
-- PHP 8.3 or newer supported release at time of deployment.
-- Composer with PSR-4 autoloading.
-- MySQL 8.0+ or a tested compatible MariaDB release.
-- PHPUnit or equivalent test runner.
-- Framework selection is intentionally open pending a compatibility spike covering supported PHP, shared-hosting deployment, security support lifecycle, migrations, queues and licensing needs.
+- **Framework: Laravel 13**, selected for its maintained release, mature ecosystem, first-party testing/migrations/authentication building blocks and ability to run as a conventional PHP application.
+- **PHP: 8.3 minimum** (Laravel 13 requirement); production deployments should use the newest PHP branch supported by both Laravel and the hosting provider, preferably PHP 8.4+ where available.
+- **Database: MySQL 8.0+ or a MariaDB release verified by integration tests.** Exact MariaDB minimum remains subject to CI and hosting validation.
+- Composer-managed dependencies and PSR-4 autoloading.
+- Server-rendered responsive UI with progressive enhancement. Frontend assets are built in CI/release packaging; Node is not a production runtime dependency.
+- Database-backed queue option; synchronous execution remains the shared-hosting fallback.
+- PHPUnit/Pest-compatible automated test suite, static analysis and dependency vulnerability checks.
+
+### Shared-hosting compatibility gate
+
+Laravel 13 requires PHP 8.3+ and the PHP extensions listed in the official deployment requirements (including cURL, DOM, Fileinfo, Mbstring, OpenSSL, PDO, Session and XML, plus standard core extensions). A host is not certified merely because it advertises PHP support: its PHP-FPM/web SAPI, CLI PHP, document-root control, database version, upload limits, outbound HTTPS and cron capability must be tested.
+
+If a shared host cannot point its document root at the application's `public/` directory, use a documented safe deployment layout that keeps all application source, vendor files, environment secrets and writable storage outside the public web root. Never solve this by exposing the project root.
 
 ## Decision records
 
@@ -90,3 +99,6 @@ A single release artifact must support both compatible shared hosting and VPS/pr
 
 ### ADR-004: Original implementation
 Use original code and design. Third-party demos may inform feature requirements only; do not copy their source, branding, text, database or proprietary assets.
+
+### ADR-005: Laravel 13 baseline
+Laravel 13 is selected as the application framework, with PHP 8.3 as the framework minimum. The choice is conditional on a successful shared-hosting compatibility spike. Do not require Redis, Docker, Node at runtime or persistent workers. If representative shared hosting cannot meet the safe deployment requirements, revisit the framework/packaging decision before building domain modules.

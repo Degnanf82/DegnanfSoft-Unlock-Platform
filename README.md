@@ -25,7 +25,7 @@ A self-hostable, commercially licensable platform for managing legitimate device
 
 ## Technology direction
 
-The initial target is a PHP 8.3+ application with MySQL 8 / compatible MariaDB, Composer, a REST API and a responsive web interface. Framework and exact minimum database versions will be finalized through a compatibility spike before production code is committed.
+Laravel 13 with PHP 8.3+ is the selected baseline (ADR-005), subject to the shared-hosting compatibility gate. MySQL 8.0+ is the initial database baseline, with MariaDB compatibility to be verified in CI. The frontend will be server-rendered and responsive; Node will not be required on production hosting.
 
 The preferred application shape is a **modular monolith**: one deployable application with strict domain boundaries. This is simpler to install and maintain than microservices while preserving future extensibility.
 
@@ -39,7 +39,7 @@ The preferred application shape is a **modular monolith**: one deployable applic
 
 ## Development status
 
-**Phase 0 — Foundation and technical validation.** No production-ready application or payment integration is claimed yet. Decisions that depend on hosting compatibility, provider contracts or legal review remain explicitly open.
+**Phase 0 — framework decision recorded; Phase 1 — application skeleton next.** No production-ready application, payment integration or hosting-provider certification is claimed yet. The next gate is a reproducible Laravel bootstrap and deployment-like CI check, followed by real shared-host validation.
 
 ## Safety and lawful-use boundary
 

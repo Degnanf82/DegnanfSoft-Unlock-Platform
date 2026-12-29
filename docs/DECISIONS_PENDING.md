@@ -3,14 +3,18 @@
 These items are intentionally open. Resolve them with evidence and record the decision before implementation depends on them.
 
 ## Technical
-- Framework: compare maintained PHP frameworks and a minimal custom stack against PHP support lifecycle, security response, shared-hosting constraints, migrations, testing and upgrade path.
-- Minimum PHP and database versions: validate against real target hosts and framework requirements.
-- Frontend strategy: server-rendered responsive UI versus progressive enhancement; avoid mandatory Node runtime on production hosting.
-- Background tasks: cron-only baseline versus optional queue adapter.
+
+- **Framework:** Laravel 13 selected in ADR-005, conditional on shared-hosting compatibility validation.
+- Minimum PHP: Laravel 13 requires PHP 8.3+. Prefer PHP 8.4+ in production where the host supports it and the branch remains security-supported.
+- Database: MySQL 8.0+ baseline; test and publish an explicit MariaDB compatibility floor before release.
+- Frontend: server-rendered responsive UI with progressive enhancement; build assets before deployment so production does not require Node.
+- Background tasks: synchronous/database-backed baseline; cron optional for scheduled work; no mandatory Redis or persistent worker.
 - Email delivery: SMTP baseline and optional provider adapters.
-- File storage: local filesystem baseline; optional S3-compatible adapter only if justified.
+- File storage: local filesystem baseline outside public web root; optional S3-compatible adapter only if justified.
+- Hosting compatibility: test actual shared-hosting accounts for PHP web/CLI parity, required extensions, document-root control, database versions, outbound HTTPS, cron and file permissions.
 
 ## Commercial
+
 - Exact license model, pricing, activation limits, transfer policy and offline grace period.
 - Whether wallet/credits is included in the first commercial release.
 - Initial payment providers and supported countries.
@@ -18,6 +22,7 @@ These items are intentionally open. Resolve them with evidence and record the de
 - Source-code distribution and end-user license terms.
 
 ## Compliance and operations
+
 - Final lawful service catalogue and provider verification requirements.
 - UK privacy, consumer, refund, tax and payment compliance review.
 - Data retention schedule and account deletion workflow.
