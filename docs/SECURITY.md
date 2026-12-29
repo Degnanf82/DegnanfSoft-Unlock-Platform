@@ -65,3 +65,13 @@ Provide reporting, suspension and escalation processes for suspicious orders. Do
 - Authentication audit events deliberately omit passwords, reset tokens, session identifiers and raw request payloads.
 
 Email delivery for password reset must be configured and tested before enabling public production registration. MFA for privileged accounts remains a hardening milestone and is not yet implemented.
+
+
+## Catalogue provider and publication controls
+
+- New providers are inactive and unverified by default.
+- Only a privileged catalogue manager can record a human authorization review, including a verification reference and optional expiry date.
+- Expired, disabled or unverified providers cannot publish services or remain publicly visible.
+- The public listing and direct detail routes share the same publication scope.
+- Every service offering requires customer authorization; the form does not accept a request to disable this requirement.
+- Provider credentials and API secrets are not stored in provider/catalogue records.
