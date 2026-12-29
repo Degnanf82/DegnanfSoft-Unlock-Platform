@@ -74,7 +74,7 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 - [ ] Implement concrete sandbox adapter and signed webhook endpoint.
 - [ ] Add provider-specific retry, invalid-signature and reconciliation tests.
 
-**Status:** provider-neutral ledger implementation in review. No live payment provider is enabled; wallet/crypto rails are not enabled by default.
+**Status:** provider-neutral ledger merged in PR #13. CI passed 33 tests / 130 assertions on PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migrations. Concrete provider selection, signed webhook adapter, retry/replay handling and reconciliation remain open. Wallet/crypto rails are not enabled by default.
 
 ## Phase 6 — Operations and integrations
 - Optional Telegram notifications.
