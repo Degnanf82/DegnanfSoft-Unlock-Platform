@@ -11,6 +11,8 @@ use App\Models\ServiceCategory;
 use App\Models\ServiceOffering;
 use App\Models\ServiceProvider;
 use App\Models\User;
+use App\Notifications\OrderStatusUpdatedNotification;
+use App\Notifications\OrderSubmittedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -52,6 +54,30 @@ class CustomerOrdersTest extends TestCase
 
         $offering->update(['price' => '99.00']);
         $this->assertSame('29.99', $order->fresh()->price_snapshot);
+    }
+
+    public function test_customer_receives_order_email_without_device_identifiers_or_notes(): void
+    {
+        Notification::fake();
+        $customer = User::factory()->create();
+        $offering = $this->publishedOffering();
+
+        $this->actingAs($customer)->withSession(['auth.session_version' => $customer->session_version])
+            ->post(route('orders.store', $offering->slug), [
+                'authorized_by_owner' => '1',
+                'device_make' => 'Samsung',
+                'device_model' => 'Private Model Name',
+                'customer_notes' => 'Private customer note.',
+            ])->assertRedirect();
+
+        Notification::assertSentTo($customer, OrderSubmittedNotification::class, function ($notification) use ($customer): bool {
+            $mail = $notification->toMail($customer);
+            $body = implode(' ', $mail->introLines);
+
+            return ! str_contains($body, 'Private Model Name')
+                && ! str_contains($body, 'Private customer note.')
+                && ! str_contains($body, 'IMEI');
+        });
     }
 
     public function test_order_cannot_be_created_without_explicit_owner_authority(): void
@@ -110,6 +136,7 @@ class CustomerOrdersTest extends TestCase
 
     public function test_staff_transitions_are_validated_and_internal_notes_are_hidden_from_customer(): void
     {
+        Notification::fake();
         $customer = User::factory()->create();
         $staff = $this->orderManager();
         $order = $this->createOrder($customer);
@@ -129,6 +156,8 @@ class CustomerOrdersTest extends TestCase
                 'customer_visible' => false,
             ])->assertRedirect();
 
+        Notification::assertNotSentTo($customer, OrderStatusUpdatedNotification::class);
+
         $this->actingAs($customer)->withSession(['auth.session_version' => $customer->session_version])
             ->get(route('orders.show', $order))
             ->assertOk()
@@ -140,6 +169,8 @@ class CustomerOrdersTest extends TestCase
                 'note' => 'Your order has been accepted.',
                 'customer_visible' => true,
             ])->assertRedirect();
+
+        Notification::assertSentTo($customer, OrderStatusUpdatedNotification::class);
 
         $this->actingAs($customer)->withSession(['auth.session_version' => $customer->session_version])
             ->get(route('orders.show', $order))
