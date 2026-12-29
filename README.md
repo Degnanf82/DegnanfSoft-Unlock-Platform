@@ -39,7 +39,7 @@ The preferred application shape is a **modular monolith**: one deployable applic
 
 ## Development status
 
-**Phase 0 — framework decision recorded; Phase 1 — application skeleton next.** No production-ready application, payment integration or hosting-provider certification is claimed yet. The next gate is a reproducible Laravel bootstrap and deployment-like CI check, followed by real shared-host validation.
+**Phase 1 — foundation merged; database foundation in progress.** Laravel 13 boots and its health endpoints/tests pass in CI on PHP 8.3 and 8.4. The first settings and audit-event tables are being added. No production-ready customer portal, payment integration or hosting-provider certification is claimed yet.
 
 ## Safety and lawful-use boundary
 
