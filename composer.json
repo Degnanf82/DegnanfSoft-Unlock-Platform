@@ -2,7 +2,11 @@
     "name": "degnanfsoft/unlock-platform",
     "type": "project",
     "description": "Self-hostable platform for legitimate device-service catalogue, orders and fulfilment.",
-    "keywords": ["degnanfsoft", "unlock-platform", "laravel"],
+    "keywords": [
+        "degnanfsoft",
+        "unlock-platform",
+        "laravel"
+    ],
     "license": "proprietary",
     "require": {
         "php": "^8.3",
@@ -18,7 +22,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Database\\\\Factories\\\\": "database/factories/",
+            "Database\\\\Seeders\\\\": "database/seeders/"
         }
     },
     "scripts": {
