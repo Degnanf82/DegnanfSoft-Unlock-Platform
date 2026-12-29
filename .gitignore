@@ -1,0 +1,35 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Dependencies and generated assets
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+
+# Runtime data
+/storage/*
+!/storage/.gitkeep
+/bootstrap/cache/*
+!/bootstrap/cache/.gitkeep
+/logs/
+/*.log
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.bak
+/backups/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
