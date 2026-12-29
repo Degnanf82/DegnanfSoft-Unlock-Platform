@@ -19,6 +19,11 @@ class User extends Authenticatable
         'is_active',
     ];
 
+    protected $attributes = [
+        'session_version' => 1,
+        'is_active' => true,
+    ];
+
     protected $hidden = [
         'password',
         'remember_token',
