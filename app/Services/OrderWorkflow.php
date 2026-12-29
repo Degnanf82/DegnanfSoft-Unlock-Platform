@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
-use App\Models\Order;
+use App\Models\AuditEvent;\nuse App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +39,20 @@ class OrderWorkflow
                 'note' => $note,
                 'customer_visible' => $customerVisible,
                 'changed_at' => now(),
+            ]);
+
+            AuditEvent::query()->create([
+                'event_key' => 'order.status.changed',
+                'actor_type' => $actor::class,
+                'actor_id' => $actor->getKey(),
+                'subject_type' => Order::class,
+                'subject_id' => $locked->getKey(),
+                'metadata' => [
+                    'order_number' => $locked->order_number,
+                    'from_status' => $current->value,
+                    'to_status' => $next->value,
+                ],
+                'occurred_at' => now(),
             ]);
 
             return $locked->fresh();
