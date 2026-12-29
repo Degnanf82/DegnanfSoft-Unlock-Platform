@@ -6,15 +6,15 @@
     <h1>Administration</h1>
     <p>Administrative tools are protected by server-side permissions.</p>
     <ul>
-        @can('licenses.manage')
+        @if (auth()->user()->hasPermissionTo('licenses.manage'))
             <li><a href="{{ route('admin.licenses.index') }}">Software licences</a></li>
-        @endcan
-        @can('catalogue.manage')
+        @endif
+        @if (auth()->user()->hasPermissionTo('catalogue.manage'))
             <li><a href="{{ route('admin.catalogue.index') }}">Service catalogue</a></li>
-        @endcan
-        @can('settings.manage')
+        @endif
+        @if (auth()->user()->hasPermissionTo('settings.manage'))
             <li><a href="{{ route('admin.settings') }}">Platform settings</a></li>
-        @endcan
+        @endif
     </ul>
     <p><a href="{{ route('dashboard') }}">Back to account</a></p>
 @endsection
