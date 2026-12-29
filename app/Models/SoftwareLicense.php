@@ -51,7 +51,7 @@ class SoftwareLicense extends Model
     public function isCurrentlyValid(): bool
     {
         return $this->status === LicenseStatus::Active
-            && $this->starts_at->isPast()
+            && $this->starts_at->lessThanOrEqualTo(now())
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }
 }
