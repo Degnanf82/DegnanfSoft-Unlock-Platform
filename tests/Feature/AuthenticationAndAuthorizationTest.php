@@ -108,6 +108,32 @@ class AuthenticationAndAuthorizationTest extends TestCase
         $this->assertSame((int) $user->fresh()->session_version, (int) session('auth.session_version'));
     }
 
+    public function test_login_is_rate_limited_after_five_failed_attempts(): void
+    {
+        foreach (range(1, 5) as $attempt) {
+            $this->post(route('login.store'), [
+                'email' => 'guess@example.test',
+                'password' => 'incorrect-password',
+            ])->assertSessionHasErrors('email');
+        }
+
+        $this->post(route('login.store'), [
+            'email' => 'guess@example.test',
+            'password' => 'incorrect-password',
+        ])->assertSessionHasErrors('email');
+    }
+
+    public function test_disabled_account_sessions_are_invalidated(): void
+    {
+        $user = User::factory()->create(['is_active' => false]);
+
+        $this->actingAs($user)->withSession(['auth.session_version' => $user->session_version])
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
     public function test_stale_session_is_invalidated_after_password_change(): void
     {
         $user = User::factory()->create(['session_version' => 2]);
