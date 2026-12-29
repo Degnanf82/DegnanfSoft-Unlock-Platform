@@ -83,7 +83,7 @@ class LicenseIssuer
 
             AuditEvent::query()->create([
                 'event_key' => 'licensing.license.issued',
-                'actor_type' => $actor?::class,
+                'actor_type' => $actor ? $actor::class : null,
                 'actor_id' => $actor?->getKey(),
                 'subject_type' => SoftwareLicense::class,
                 'subject_id' => $license->getKey(),
