@@ -1,15 +1,15 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Enums\\LicenseStatus;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\AuditEvent;
-use App\\Models\\LicenseActivation;
-use App\\Models\\SoftwareLicense;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Enums\LicenseStatus;
+use App\Http\Controllers\Controller;
+use App\Models\AuditEvent;
+use App\Models\LicenseActivation;
+use App\Models\SoftwareLicense;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class LicenseAdminController extends Controller
 {
