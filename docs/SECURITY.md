@@ -50,3 +50,18 @@ Provide reporting, suspension and escalation processes for suspicious orders. Do
 - Backups encrypted at rest and access restricted; periodically test restoration.
 - Updates must be versioned, integrity checked and preceded by backup guidance.
 - Provide a security contact and responsible disclosure process before public release.
+
+
+## Identity and access control baseline
+
+- Customer registration is public but always assigns only the `customer` role. Role names and permissions are never accepted from registration input.
+- Staff and administrator accounts are provisioned or assigned by a privileged operator; public registration cannot create them.
+- Authorization is permission-based and checked server-side on each protected route. The role-to-permission map is explicit and may be narrower than a role label suggests.
+- Login attempts are rate-limited. Passwords are hashed using the configured Laravel hashing driver; the default is bcrypt with 12 rounds.
+- Password reset uses expiring, hashed reset tokens and a generic response to avoid revealing whether an email is registered.
+- Password reset increments a per-user session version and rotates the remember token. Authenticated routes reject sessions carrying an old version. Disabling an account also invalidates access on the next protected request.
+- Session identifiers are regenerated after login/registration and invalidated on logout. CSRF protection is provided by the web middleware.
+- The first administrator is created with the interactive `php artisan platform:admin:create` command. It requires a confirmed 16-character minimum password, runs once, and writes an audit event. Never ship default credentials.
+- Authentication audit events deliberately omit passwords, reset tokens, session identifiers and raw request payloads.
+
+Email delivery for password reset must be configured and tested before enabling public production registration. MFA for privileged accounts remains a hardening milestone and is not yet implemented.
