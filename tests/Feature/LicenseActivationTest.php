@@ -143,7 +143,7 @@ class LicenseActivationTest extends TestCase
             'customer_name' => 'Example Customer',
             'customer_email' => 'licenses@example.test',
             'plan_code' => 'standard',
-            'starts_at' => now()->subMinute()->toDateTimeString(),
+            'starts_at' => now()->subDays(2)->toDateTimeString(),
             'expires_at' => $expiresAt,
             'max_installations' => $maxInstallations,
             'features' => ['catalogue', 'orders'],
