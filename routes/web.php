@@ -1,17 +1,17 @@
 <?php
 
-use App\\Http\\Controllers\\Admin\\AdminHomeController;
-use App\\Http\\Controllers\\Admin\\CatalogueAdminController;
-use App\\Http\\Controllers\\Admin\\LicenseAdminController;
-use App\\Http\\Controllers\\Auth\\AuthenticatedSessionController;
-use App\\Http\\Controllers\\Auth\\NewPasswordController;
-use App\\Http\\Controllers\\Auth\\PasswordResetLinkController;
-use App\\Http\\Controllers\\Auth\\RegisteredUserController;
-use App\\Http\\Controllers\\CustomerOrderController;
-use App\\Http\\Controllers\\DashboardController;
-use App\\Http\\Controllers\\StaffOrderController;
-use App\\Http\\Controllers\\ServiceCatalogueController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Admin\AdminHomeController;
+use App\Http\Controllers\Admin\CatalogueAdminController;
+use App\Http\Controllers\Admin\LicenseAdminController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\StaffOrderController;
+use App\Http\Controllers\ServiceCatalogueController;
+use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 Route::get('/services', [ServiceCatalogueController::class, 'index'])->name('services.index');
