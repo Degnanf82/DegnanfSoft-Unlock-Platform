@@ -163,14 +163,15 @@ class CustomerOrdersTest extends TestCase
 
     private function publishedOffering(string $status = 'published'): ServiceOffering
     {
+        $suffix = Str::lower(Str::random(6));
         $category = ServiceCategory::query()->create([
             'name' => 'Carrier network services',
-            'slug' => 'carrier-network-services',
+            'slug' => 'carrier-network-services-'.$suffix,
             'is_active' => true,
         ]);
         $provider = ServiceProvider::query()->create([
             'name' => 'Authorized provider',
-            'slug' => 'authorized-provider',
+            'slug' => 'authorized-provider-'.$suffix,
             'is_active' => true,
             'authorization_verified_at' => now(),
         ]);
@@ -179,7 +180,7 @@ class CustomerOrdersTest extends TestCase
             'service_category_id' => $category->id,
             'service_provider_id' => $provider->id,
             'name' => 'Authorized network service',
-            'slug' => 'authorized-network-service-'.$status,
+            'slug' => 'authorized-network-service-'.$status.'-'.$suffix,
             'description' => 'A lawful service requiring owner authority.',
             'price' => '29.99',
             'currency' => 'GBP',
@@ -193,7 +194,7 @@ class CustomerOrdersTest extends TestCase
     {
         $offering = $this->publishedOffering();
 
-        return Order::query()->create([
+        $order = Order::query()->create([
             'order_number' => 'DSP-'.Str::upper((string) Str::ulid()),
             'customer_id' => $customer->id,
             'service_offering_id' => $offering->id,
@@ -207,5 +208,16 @@ class CustomerOrdersTest extends TestCase
             'authorization_statement_version' => 'device-owner-authority-v1',
             'authorized_at' => now(),
         ]);
+
+        $order->statusHistory()->create([
+            'changed_by' => $customer->id,
+            'from_status' => null,
+            'to_status' => $status->value,
+            'note' => 'Order submitted for test.',
+            'customer_visible' => true,
+            'changed_at' => now(),
+        ]);
+
+        return $order;
     }
 }
