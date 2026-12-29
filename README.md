@@ -25,7 +25,7 @@ A self-hostable, commercially licensable platform for managing legitimate device
 
 ## Technology direction
 
-Laravel 13 with PHP 8.3+ is the selected baseline (ADR-005), subject to the shared-hosting compatibility gate. MySQL 8.0+ is the initial database baseline, with MariaDB compatibility to be verified in CI. The frontend will be server-rendered and responsive; Node will not be required on production hosting.
+Laravel 13 with PHP 8.3+ is the selected baseline (ADR-005), subject to the shared-hosting compatibility gate. CI verifies the migration set on MySQL 8.0 and MariaDB 11.4, and runs feature tests on PHP 8.3 and 8.4. The frontend will be server-rendered and responsive; Node will not be required on production hosting.
 
 The preferred application shape is a **modular monolith**: one deployable application with strict domain boundaries. This is simpler to install and maintain than microservices while preserving future extensibility.
 
@@ -36,10 +36,11 @@ The preferred application shape is a **modular monolith**: one deployable applic
 - `docs/ROADMAP.md` — phased delivery plan.
 - `docs/SECURITY.md` — security, privacy and abuse-prevention requirements.
 - `docs/DEPLOYMENT.md` — hosting and self-hosting deployment targets.
+- `docs/DATABASE.md` — initial database schema and data boundaries.
 
 ## Development status
 
-**Phase 1 — foundation merged; database foundation in progress.** Laravel 13 boots and its health endpoints/tests pass in CI on PHP 8.3 and 8.4. The first settings and audit-event tables are being added. No production-ready customer portal, payment integration or hosting-provider certification is claimed yet.
+**Phase 1 foundation merged.** Laravel boots, health endpoints and feature tests pass on PHP 8.3/8.4, and the initial settings/audit migrations pass against MySQL 8.0 and MariaDB 11.4 in CI. The real cPanel/Plesk shared-hosting and VPS installation tests, Composer lock-file pinning, installer, authentication, customer portal and business modules are still outstanding. No production-ready payment integration or hosting-provider certification is claimed.
 
 ## Safety and lawful-use boundary
 
