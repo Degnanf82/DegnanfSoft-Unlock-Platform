@@ -1,17 +1,17 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Enums\\LicenseStatus;
-use App\\Models\\AuditEvent;
-use App\\Models\\LicenseActivation;
-use App\\Models\\Permission;
-use App\\Models\\Role;
-use App\\Models\\SoftwareLicense;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Str;
-use Tests\\TestCase;
+use App\Enums\LicenseStatus;
+use App\Models\AuditEvent;
+use App\Models\LicenseActivation;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\SoftwareLicense;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
 
 class LicenseAdminTest extends TestCase
 {
