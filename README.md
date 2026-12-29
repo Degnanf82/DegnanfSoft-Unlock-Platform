@@ -40,7 +40,7 @@ The preferred application shape is a **modular monolith**: one deployable applic
 
 ## Development status
 
-**Phase 1 foundation merged.** Laravel boots, health endpoints and feature tests pass on PHP 8.3/8.4, and the initial settings/audit migrations pass against MySQL 8.0 and MariaDB 11.4 in CI. The real cPanel/Plesk shared-hosting and VPS installation tests, Composer lock-file pinning, installer, authentication, customer portal and business modules are still outstanding. No production-ready payment integration or hosting-provider certification is claimed.
+**Phase 1 foundation merged; Phase 2 identity implementation in review.** CI previously passed PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migration checks. The current identity branch adds customer registration/login/password reset, permission-based staff/admin access and one-time first-admin provisioning; its CI/security review is pending. Real cPanel/Plesk and VPS installation tests, Composer lock-file pinning, production email verification, MFA, installer and business modules remain outstanding. No production-ready payment integration or hosting-provider certification is claimed.
 
 ## Safety and lawful-use boundary
 
