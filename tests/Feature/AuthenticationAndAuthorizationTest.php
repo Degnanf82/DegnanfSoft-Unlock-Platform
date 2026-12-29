@@ -58,6 +58,36 @@ class AuthenticationAndAuthorizationTest extends TestCase
             ->get(route('admin.home'))->assertOk();
     }
 
+    public function test_operator_can_access_order_queue_but_not_admin_home(): void
+    {
+        $operator = User::factory()->create();
+        $role = Role::query()->create(['name' => 'Operator', 'slug' => 'operator']);
+        $permission = Permission::query()->create(['name' => 'Manage orders', 'slug' => 'orders.manage']);
+        $role->permissions()->attach($permission);
+        $operator->roles()->attach($role);
+
+        $this->actingAs($operator)->withSession(['auth.session_version' => $operator->session_version])
+            ->get(route('staff.orders'))->assertOk();
+
+        $this->actingAs($operator)->withSession(['auth.session_version' => $operator->session_version])
+            ->get(route('admin.home'))->assertForbidden();
+    }
+
+    public function test_admin_access_does_not_imply_settings_permission(): void
+    {
+        $manager = User::factory()->create();
+        $role = Role::query()->create(['name' => 'Manager', 'slug' => 'manager']);
+        $permission = Permission::query()->create(['name' => 'Access administration', 'slug' => 'admin.access']);
+        $role->permissions()->attach($permission);
+        $manager->roles()->attach($role);
+
+        $this->actingAs($manager)->withSession(['auth.session_version' => $manager->session_version])
+            ->get(route('admin.home'))->assertOk();
+
+        $this->actingAs($manager)->withSession(['auth.session_version' => $manager->session_version])
+            ->get(route('admin.settings'))->assertForbidden();
+    }
+
     public function test_login_rejects_inactive_users_and_sets_session_version_marker(): void
     {
         $user = User::factory()->create(['is_active' => false]);
