@@ -32,3 +32,12 @@ Audit records should be appended rather than edited to rewrite history. A future
 ## Compatibility
 
 Migrations are designed for Laravel's supported MySQL connection and SQLite-based automated tests. MariaDB compatibility is not certified until the CI matrix and a representative hosting database have both been exercised.
+
+
+## Service catalogue tables
+
+- `service_categories` stores category names, slugs and active/display-order state.
+- `service_providers` stores provider identity and human authorization-review metadata. It deliberately has no API credential columns.
+- `service_offerings` stores category/provider references, decimal price, three-letter currency, turnaround hours, publication state and the mandatory customer-authorization flag.
+
+Provider and category deletion is restricted while offerings refer to them, preserving catalogue history. Creator/updater references on offerings are nullable when staff accounts are deleted.
