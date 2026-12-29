@@ -48,8 +48,21 @@ class PlatformInstallCommand extends Command
             'installation_version' => '1',
         ];
 
-        if (file_put_contents($lockPath, json_encode($lock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX) === false) {
-            $this->error('Migrations completed but the installation lock could not be written. Secure the installation directory and retry.');
+        $handle = @fopen($lockPath, 'x');
+
+        if ($handle === false) {
+            $this->error('Migrations completed but the installation lock could not be created. Another installer may have completed concurrently; verify the lock before retrying.');
+
+            return self::FAILURE;
+        }
+
+        $written = fwrite($handle, json_encode($lock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        fflush($handle);
+        fclose($handle);
+
+        if ($written === false) {
+            @unlink($lockPath);
+            $this->error('Migrations completed but the installation lock could not be written.');
 
             return self::FAILURE;
         }
