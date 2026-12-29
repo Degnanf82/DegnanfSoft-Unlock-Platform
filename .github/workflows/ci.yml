@@ -35,3 +35,61 @@ jobs:
 
       - name: Run tests
         run: composer test
+
+  database-compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [mysql, mariadb]
+    services:
+      database:
+        image: ${{ matrix.database == 'mysql' && 'mysql:8.0' || 'mariadb:11.4' }}
+        env:
+          MYSQL_ROOT_PASSWORD: root-secret
+          MYSQL_DATABASE: unlock_platform
+          MYSQL_USER: unlock_platform
+          MYSQL_PASSWORD: app-secret
+          MARIADB_ROOT_PASSWORD: root-secret
+          MARIADB_DATABASE: unlock_platform
+          MARIADB_USER: unlock_platform
+          MARIADB_PASSWORD: app-secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot-secret"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, xml
+          coverage: none
+
+      - name: Validate Composer manifest
+        run: composer validate --no-check-publish --no-check-lock
+
+      - name: Install dependencies
+        run: composer update --no-interaction --prefer-dist
+
+      - name: Run migrations against database service
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          APP_DEBUG: 'false'
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: unlock_platform
+          DB_USERNAME: unlock_platform
+          DB_PASSWORD: app-secret
+          CACHE_STORE: file
+          SESSION_DRIVER: file
+          QUEUE_CONNECTION: sync
+        run: php artisan migrate --force
