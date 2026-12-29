@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Http\Requests\StoreCustomerOrderRequest;
+use App\Models\AuditEvent;
 use App\Models\Order;
 use App\Models\ServiceOffering;
 use Illuminate\Http\RedirectResponse;
@@ -73,6 +74,19 @@ class CustomerOrderController extends Controller
                 'note' => 'Order submitted by customer.',
                 'customer_visible' => true,
                 'changed_at' => now(),
+            ]);
+
+            AuditEvent::query()->create([
+                'event_key' => 'order.submitted',
+                'actor_type' => $request->user()::class,
+                'actor_id' => $request->user()->getKey(),
+                'subject_type' => Order::class,
+                'subject_id' => $order->getKey(),
+                'metadata' => [
+                    'order_number' => $order->order_number,
+                    'service_slug' => $offering->slug,
+                ],
+                'occurred_at' => now(),
             ]);
 
             return $order;
