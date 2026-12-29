@@ -49,13 +49,13 @@ class LicenseAdminController extends Controller
                 'revoked_at' => now(),
                 'revocation_reason' => $data['reason'],
             ]);
-            $locked->activations()->where('status', 'active')->update([
+            $revokedCount = $locked->activations()->where('status', 'active')->update([
                 'status' => 'revoked',
                 'deactivated_at' => now(),
             ]);
             $this->audit($request, 'licensing.license.revoked', $locked, [
                 'reason' => $data['reason'],
-                'activations_revoked' => $locked->activations()->where('status', 'revoked')->count(),
+                'activations_revoked' => $revokedCount,
             ]);
         });
 
