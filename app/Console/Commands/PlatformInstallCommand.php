@@ -56,11 +56,12 @@ class PlatformInstallCommand extends Command
             return self::FAILURE;
         }
 
-        $written = fwrite($handle, json_encode($lock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $contents = json_encode($lock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $written = fwrite($handle, $contents);
         fflush($handle);
         fclose($handle);
 
-        if ($written === false) {
+        if ($written === false || $written !== strlen($contents)) {
             @unlink($lockPath);
             $this->error('Migrations completed but the installation lock could not be written.');
 
