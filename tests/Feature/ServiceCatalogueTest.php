@@ -103,7 +103,8 @@ class ServiceCatalogueTest extends TestCase
         $user = User::factory()->create();
         $role = Role::query()->create(['name' => 'Catalogue administrator', 'slug' => 'catalogue-administrator']);
         $permission = Permission::query()->create(['name' => 'Manage catalogue', 'slug' => 'catalogue.manage']);
-        $role->permissions()->attach($permission);
+        $adminPermission = Permission::query()->create(['name' => 'Access administration', 'slug' => 'admin.access']);
+        $role->permissions()->attach([$permission->id, $adminPermission->id]);
         $user->roles()->attach($role);
 
         return $user;
