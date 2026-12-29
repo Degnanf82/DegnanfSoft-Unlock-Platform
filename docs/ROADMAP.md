@@ -87,7 +87,7 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 - [ ] Updater and optional Telegram integration.
 - [ ] Localization and multi-currency display.
 
-**Status:** initial operations/installer implementation in review. Real hosting and restore verification remain open.
+**Status:** operations/installer foundation merged in PR #15. CI passed 37 tests / 152 assertions on PHP 8.3/8.4 and MySQL/MariaDB migration checks. Automated backup/restore, real SMTP and hosting-provider certification remain open.
 
 ## Phase 7 — Commercial licensing
 - License issuance and activation.
