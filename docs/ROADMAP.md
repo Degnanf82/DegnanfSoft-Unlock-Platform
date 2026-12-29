@@ -94,12 +94,16 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 - [x] License issuance command with configurable plan/features/validity/installation limit.
 - [x] Raw license key shown once; database stores only a SHA-256 hash.
 - [x] Signed offline license document and local signature/expiry verification.
-- [ ] Online activation, heartbeat, transfer and revocation.
-- [ ] Installation binding and offline activation file.
-- [ ] License admin UI, key rotation tooling and support policy.
-- [ ] Product-owner decisions on pricing, lifetime/recurring terms and default limits.
+- [x] Rate-limited online activation, heartbeat and deactivation API.
+- [x] Hashed application-generated installation identity and activation secret.
+- [x] Optional installation-limit enforcement under a locked license transaction.
+- [ ] Signed offline activation receipts and revocation snapshots.
+- [ ] Admin suspend/revoke/reissue and customer transfer workflows.
+- [ ] Public-key export/rotation tooling and support policy.
+- [ ] Validate concurrent activation limits against MySQL/MariaDB.
+- [ ] Product-owner decisions on pricing, lifetime/recurring terms, trial and offline grace period.
 
-**Status:** offline signing foundation in review; no online activation or revocation is claimed.
+**Status:** Ed25519 issuance/offline verification merged in PR #17; online activation/heartbeat/deactivation merged in PR #19. The remaining controls are tracked in issue #18. No commercial pricing, billing term, default installation limit or offline grace period has been assumed.
 
 ## Phase 8 — Hardening and release
 - Threat model and security review.
