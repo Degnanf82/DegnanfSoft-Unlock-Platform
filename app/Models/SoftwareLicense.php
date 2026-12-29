@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\LicenseStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SoftwareLicense extends Model
 {
@@ -48,7 +49,12 @@ class SoftwareLicense extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function activations(): HasMany\n    {\n        return $this->hasMany(LicenseActivation::class);\n    }\n\n    public function isCurrentlyValid(): bool
+    public function activations(): HasMany
+    {
+        return $this->hasMany(LicenseActivation::class);
+    }
+
+    public function isCurrentlyValid(): bool
     {
         return $this->status === LicenseStatus::Active
             && $this->starts_at->lessThanOrEqualTo(now())
