@@ -26,8 +26,15 @@ class LicenseVerifier
             || ! is_string($payload['plan_code'] ?? null)
             || ! is_array($payload['features'] ?? null)
             || ! is_string($payload['starts_at'] ?? null)
-            || (isset($payload['expires_at']) && ! is_string($payload['expires_at']))
-            || ! $this->signer->verify($payload, $signature, $keyId)) {
+            || (isset($payload['expires_at']) && ! is_string($payload['expires_at']))) {
+            return false;
+        }
+
+        try {
+            if (! $this->signer->verify($payload, $signature, $keyId)) {
+                return false;
+            }
+        } catch (\\Throwable) {
             return false;
         }
 
