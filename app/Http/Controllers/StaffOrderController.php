@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Services\OrderWorkflow;
+use App\Notifications\OrderStatusUpdatedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -37,13 +38,26 @@ class StaffOrderController extends Controller
             'customer_visible' => ['sometimes', 'boolean'],
         ]);
 
-        $workflow->transition(
+        $updatedOrder = $workflow->transition(
             $order,
             OrderStatus::from($data['status']),
             $request->user(),
             $data['note'] ?? null,
             (bool) ($data['customer_visible'] ?? false),
         );
+
+        if ((bool) ($data['customer_visible'] ?? false)) {
+            try {
+                $updatedOrder->load('customer');
+                $updatedOrder->customer->notify(new OrderStatusUpdatedNotification(
+                    $updatedOrder,
+                    $updatedOrder->status->label(),
+                    $data['note'] ?? null,
+                ));
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
 
         return back()->with('status', 'Order status updated.');
     }
