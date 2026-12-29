@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Notifications\OrderStatusUpdatedNotification;
 use App\Notifications\OrderSubmittedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
