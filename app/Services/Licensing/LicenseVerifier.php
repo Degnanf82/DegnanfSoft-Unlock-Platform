@@ -34,7 +34,7 @@ class LicenseVerifier
             if (! $this->signer->verify($payload, $signature, $keyId)) {
                 return false;
             }
-        } catch (\\Throwable) {
+        } catch (\Throwable) {
             return false;
         }
 
