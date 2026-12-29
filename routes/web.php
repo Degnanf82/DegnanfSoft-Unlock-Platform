@@ -1,14 +1,18 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminHomeController;
+use App\Http\Controllers\Admin\CatalogueAdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ServiceCatalogueController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::get('/services', [ServiceCatalogueController::class, 'index'])->name('services.index');
+Route::get('/services/{slug}', [ServiceCatalogueController::class, 'show'])->name('services.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -29,6 +33,16 @@ Route::middleware(['auth', 'session.version'])->group(function (): void {
 
     Route::prefix('admin')->name('admin.')->middleware('permission:admin.access')->group(function (): void {
         Route::get('/', AdminHomeController::class)->name('home');
+
+        Route::prefix('catalogue')->name('catalogue.')->middleware('permission:catalogue.manage')->group(function (): void {
+            Route::get('/', [CatalogueAdminController::class, 'index'])->name('index');
+            Route::post('/categories', [CatalogueAdminController::class, 'storeCategory'])->name('categories.store');
+            Route::post('/providers', [CatalogueAdminController::class, 'storeProvider'])->name('providers.store');
+            Route::post('/providers/{provider}/verify', [CatalogueAdminController::class, 'verifyProvider'])->name('providers.verify');
+            Route::post('/providers/{provider}/disable', [CatalogueAdminController::class, 'disableProvider'])->name('providers.disable');
+            Route::post('/offerings', [CatalogueAdminController::class, 'storeOffering'])->name('offerings.store');
+        });
+
         Route::view('/settings', 'admin.settings')->middleware('permission:settings.manage')->name('settings');
     });
 
