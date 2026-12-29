@@ -77,6 +77,17 @@ class AuthenticationAndAuthorizationTest extends TestCase
         $this->assertSame((int) $user->fresh()->session_version, (int) session('auth.session_version'));
     }
 
+    public function test_stale_session_is_invalidated_after_password_change(): void
+    {
+        $user = User::factory()->create(['session_version' => 2]);
+
+        $this->actingAs($user)->withSession(['auth.session_version' => 1])
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
     public function test_password_reset_request_does_not_disclose_unknown_accounts(): void
     {
         Notification::fake();
