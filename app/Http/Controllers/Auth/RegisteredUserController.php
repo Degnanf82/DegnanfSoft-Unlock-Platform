@@ -38,6 +38,7 @@ class RegisteredUserController extends Controller
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => $validated['password'],
+                'session_version' => 1,
             ]);
 
             $user->roles()->attach($customer->id);
