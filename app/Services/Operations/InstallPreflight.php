@@ -25,6 +25,13 @@ class InstallPreflight
         }
 
         $appUrlScheme = parse_url((string) config('app.url'), PHP_URL_SCHEME);
+        $mailer = (string) config('mail.default');
+        $mailFrom = (string) config('mail.from.address');
+        $mailHost = (string) config('mail.mailers.smtp.host');
+        $mailReady = ! in_array($mailer, ['log', 'array', ''], true)
+            && filter_var($mailFrom, FILTER_VALIDATE_EMAIL) !== false
+            && ! str_ends_with($mailFrom, '.invalid')
+            && ($mailer !== 'smtp' || ($mailHost !== '' && $mailHost !== 'mail.example.com'));
         $lockPath = (string) config('platform.install_lock_path');
 
         return [
@@ -47,6 +54,10 @@ class InstallPreflight
             'https_app_url' => [
                 'ok' => $appUrlScheme === 'https',
                 'detail' => $appUrlScheme === 'https' ? 'HTTPS application URL configured.' : 'APP_URL must use HTTPS.',
+            ],
+            'mail_transport' => [
+                'ok' => $mailReady,
+                'detail' => $mailReady ? 'A non-placeholder mail transport is configured.' : 'Configure a real mail transport and sender address before production installation.',
             ],
             'writable_runtime_directories' => [
                 'ok' => is_writable(storage_path()) && is_writable(base_path('bootstrap/cache')),
