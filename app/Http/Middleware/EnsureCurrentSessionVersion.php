@@ -13,7 +13,7 @@ class EnsureCurrentSessionVersion
     {
         $user = $request->user();
 
-        if ($user && (int) $request->session()->get('auth.session_version', 0) !== (int) $user->session_version) {
+        if ($user && (! $user->is_active || (int) $request->session()->get('auth.session_version', 0) !== (int) $user->session_version)) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
