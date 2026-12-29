@@ -43,7 +43,8 @@ class AuthenticationAndAuthorizationTest extends TestCase
         $customerRole = Role::query()->create(['name' => 'Customer', 'slug' => 'customer']);
         $customer->roles()->attach($customerRole);
 
-        $this->actingAs($customer)->get(route('admin.home'))->assertForbidden();
+        $this->actingAs($customer)->withSession(['auth.session_version' => $customer->session_version])
+            ->get(route('admin.home'))->assertForbidden();
     }
 
     public function test_user_with_explicit_admin_permission_can_access_admin_home(): void
