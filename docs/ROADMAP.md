@@ -103,7 +103,7 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 - [ ] Validate concurrent activation limits against MySQL/MariaDB.
 - [ ] Product-owner decisions on pricing, lifetime/recurring terms, trial and offline grace period.
 
-**Status:** Ed25519 issuance/offline verification merged in PR #17; online activation/heartbeat/deactivation merged in PR #19. The remaining controls are tracked in issue #18. No commercial pricing, billing term, default installation limit or offline grace period has been assumed.
+**Status:** Ed25519 issuance/offline verification merged in PR #17; online activation/heartbeat/deactivation merged in PR #19. Administrator suspension, revocation and installation deactivation for transfers are under review in PR #20. Signed offline receipts/revocation snapshots, reissue, customer self-service transfer, key rotation and MySQL/MariaDB concurrency validation remain open. No commercial pricing, billing term, default installation limit or offline grace period has been assumed.
 
 ## Phase 8 — Hardening and release
 - Threat model and security review.
