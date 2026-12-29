@@ -40,7 +40,7 @@ The preferred application shape is a **modular monolith**: one deployable applic
 
 ## Development status
 
-**Phase 1 foundation merged; Phase 2 identity implementation in review.** CI previously passed PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migration checks. The current identity branch adds customer registration/login/password reset, permission-based staff/admin access and one-time first-admin provisioning; its CI/security review is pending. Real cPanel/Plesk and VPS installation tests, Composer lock-file pinning, production email verification, MFA, installer and business modules remain outstanding. No production-ready payment integration or hosting-provider certification is claimed.
+**Phase 1 foundation and Phase 2 identity baseline merged.** CI passes 15 authentication/authorization tests (52 assertions) on PHP 8.3 and 8.4, plus migration checks on MySQL 8.0 and MariaDB 11.4. The application now includes customer registration/login/password reset, permission-based staff/admin access and one-time first-admin provisioning. Real cPanel/Plesk and VPS installation tests, Composer lock-file pinning, production SMTP verification, TOTP MFA implementation, installer and business modules remain outstanding. No production-ready payment integration or hosting-provider certification is claimed.
 
 ## Safety and lawful-use boundary
 
