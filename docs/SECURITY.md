@@ -94,3 +94,12 @@ Email delivery for password reset must be configured and tested before enabling 
 - The first-admin command records completion in the lock; no default credentials are shipped.
 - Customer email notifications contain order reference, service name and customer-visible status only. Device make/model, customer notes, internal staff notes, passwords and payment data are excluded.
 - Mail transport errors are logged but do not undo a committed order or status change.
+
+
+## License signing keys
+
+- Ed25519 private signing keys are stored only under protected non-public storage with restrictive file permissions.
+- The keypair command never prints the private key and refuses to overwrite an existing key.
+- Offline documents contain the signed payload and signature, not the private key or raw database license key.
+- Customer installations need only the public verification-key registry.
+- Offline validation cannot detect a later revocation or enforce installation counts; those require online activation or a signed installation-bound offline activation document.
