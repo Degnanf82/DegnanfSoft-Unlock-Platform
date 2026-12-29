@@ -21,7 +21,13 @@ class LicenseVerifier
 
         $keyId = $payload['key_id'] ?? null;
 
-        if (! is_string($keyId) || ! $this->signer->verify($payload, $signature, $keyId)) {
+        if (! is_string($keyId)
+            || ! is_string($payload['license_id'] ?? null)
+            || ! is_string($payload['plan_code'] ?? null)
+            || ! is_array($payload['features'] ?? null)
+            || ! is_string($payload['starts_at'] ?? null)
+            || (isset($payload['expires_at']) && ! is_string($payload['expires_at']))
+            || ! $this->signer->verify($payload, $signature, $keyId)) {
             return false;
         }
 
