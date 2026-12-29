@@ -28,7 +28,7 @@ class LicenseIssuer
             'starts_at' => ['required', 'date'],
             'expires_at' => ['nullable', 'date', 'after:starts_at'],
             'max_installations' => ['nullable', 'integer', 'min:1', 'max:65535'],
-            'features' => ['required', 'array', 'max:100'],
+            'features' => ['present', 'array', 'max:100'],
             'features.*' => ['required', 'string', 'max:80', 'distinct'],
         ]);
 
