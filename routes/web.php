@@ -6,7 +6,9 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\StaffOrderController;
 use App\Http\Controllers\ServiceCatalogueController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +31,11 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'session.version'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/orders', [CustomerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])->name('orders.cancel');
+    Route::get('/services/{slug}/order', [CustomerOrderController::class, 'create'])->name('orders.create');
+    Route::post('/services/{slug}/order', [CustomerOrderController::class, 'store'])->name('orders.store');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::prefix('admin')->name('admin.')->middleware('permission:admin.access')->group(function (): void {
@@ -47,6 +54,8 @@ Route::middleware(['auth', 'session.version'])->group(function (): void {
     });
 
     Route::prefix('staff')->name('staff.')->middleware('permission:orders.manage')->group(function (): void {
-        Route::view('/orders', 'staff.orders')->name('orders');
+        Route::get('/orders', [StaffOrderController::class, 'index'])->name('orders');
+        Route::get('/orders/{order}', [StaffOrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order}/status', [StaffOrderController::class, 'updateStatus'])->name('orders.status');
     });
 });

@@ -26,7 +26,11 @@
         <p>Estimated turnaround: {{ $offering->turnaround_min_hours ?? '—' }} to {{ $offering->turnaround_max_hours ?? '—' }} hours.</p>
     @endif
     <p class="notice">Before an order can be placed, you will need to confirm that you own the device or are authorised by its owner. This listing does not override provider or legal eligibility requirements.</p>
-    <a href="{{ route('register') }}">Create a customer account</a>
+    @auth
+        <a href="{{ route('orders.create', $offering->slug) }}">Place order</a>
+    @else
+        <a href="{{ route('login') }}">Sign in to place an order</a>
+    @endauth
 </main>
 </body>
 </html>

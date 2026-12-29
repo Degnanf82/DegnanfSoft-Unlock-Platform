@@ -4,7 +4,11 @@
 
 @section('content')
     <h1>Welcome, {{ $user->name }}</h1>
-    <p>Your customer account is active. Order history and service catalogue will be added in later phases.</p>
+    <p>Your customer account is active.</p>
+    <p><a href="{{ route('orders.index') }}">View my orders</a> · <a href="{{ route('services.index') }}">Browse services</a></p>
+    @if ($user->hasPermissionTo('orders.manage'))
+        <p><a href="{{ route('staff.orders') }}">Open staff order queue</a></p>
+    @endif
     @if ($user->hasPermissionTo('admin.access'))
         <p><a href="{{ route('admin.home') }}">Open administration</a></p>
     @endif
