@@ -39,12 +39,16 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 **Status:** identity/RBAC baseline merged in PR #7. CI passed 15 tests / 52 assertions on PHP 8.3 and 8.4, and migrations passed on MySQL 8.0 and MariaDB 11.4. Production SMTP verification and TOTP MFA implementation remain security-hardening tasks.
 
 ## Phase 3 — Catalogue and storefront
-- Categories, service records, pricing, currency and turnaround.
-- Search/filter and service detail pages.
-- Service eligibility, consent and policy acknowledgement.
-- Admin catalogue management.
+- [x] Category, provider and service-offering data models/migrations.
+- [x] Public catalogue and service detail pages.
+- [x] Admin catalogue management for categories, providers and offerings.
+- [x] Human provider authorization verification, expiry and disable controls.
+- [x] Publication gates and price/currency/turnaround validation.
+- [x] Mandatory customer authorization flag that cannot be disabled from the form.
+- [ ] CI/security review and deployment verification.
+- [ ] Search/filter enhancements, localization and accessibility review.
 
-**Exit:** admin can publish a lawful service and customer can discover it.
+**Status:** initial implementation is in review; order-time consent capture remains in Phase 4.
 
 ## Phase 4 — Orders and customer portal
 - Cart/checkout and order creation.
