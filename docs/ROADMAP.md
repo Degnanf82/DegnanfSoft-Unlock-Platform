@@ -27,12 +27,16 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 **Status:** foundation and database schema merged. Phase 1 remains open for reproducible dependency locking, admin shell and real deployment proof.
 
 ## Phase 2 — Identity and permissions
-- Customer registration/login/reset.
-- Staff/admin login and role-based permissions.
-- Session security, CSRF protection, rate limiting and optional MFA.
-- Audit log foundation.
+- [x] Customer registration/login/logout/password reset.
+- [x] Explicit customer, support, operator, manager and administrator role model.
+- [x] Granular server-side permission middleware for staff/admin routes.
+- [x] Session regeneration, password-reset session versioning, disabled-account invalidation and login throttling.
+- [x] One-time interactive first-administrator CLI provisioning and audit event.
+- [x] Automated tests for registration escalation, guest/customer boundaries, staff permissions, password reset and stale sessions.
+- [ ] Configure and verify real production email delivery.
+- [ ] Implement and test MFA for privileged accounts.
 
-**Exit:** authorization tests cover every role and sensitive action.
+**Status:** identity/RBAC implementation is in review; Phase 2 is not complete until CI and security review pass.
 
 ## Phase 3 — Catalogue and storefront
 - Categories, service records, pricing, currency and turnaround.
