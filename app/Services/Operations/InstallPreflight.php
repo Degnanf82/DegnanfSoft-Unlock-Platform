@@ -54,9 +54,9 @@ class InstallPreflight
                     ? 'Storage and bootstrap cache are writable.'
                     : 'Storage and bootstrap/cache must be writable.',
             ],
-            'public_document_root' => [
+            'public_directory_separation' => [
                 'ok' => is_dir(public_path()) && realpath(public_path()) !== realpath(base_path()),
-                'detail' => 'The web server must expose public/ only; verify the configured document root in the hosting panel.',
+                'detail' => 'public/ is separate from the project root; verify the hosting panel document root points to public/.',
             ],
             'database_connection' => [
                 'ok' => $databaseAvailable,
