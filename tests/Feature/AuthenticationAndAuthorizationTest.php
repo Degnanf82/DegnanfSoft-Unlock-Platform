@@ -32,7 +32,7 @@ class AuthenticationAndAuthorizationTest extends TestCase
         $this->assertTrue($user->hasRole('customer'));
         $this->assertFalse($user->hasRole('administrator'));
         $this->assertTrue(Hash::check('A-secure-passphrase-2026', $user->password));
-        $this->assertSame(1, (int) session('auth.session_version'));
+        $response->assertSessionHas('auth.session_version', 1);
     }
 
     public function test_administration_is_not_available_to_guests_or_customers(): void
