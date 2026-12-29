@@ -21,26 +21,31 @@ A self-hostable, commercially licensable platform for managing legitimate device
 - Multi-language, multi-currency, configurable tax and business settings.
 - Telegram bot notifications as an optional integration.
 - Installation wizard, health checks, backup/restore and versioned updates.
-- Proprietary licensing for customer installations, with online and controlled offline activation modes to be designed.
+- Proprietary licensing with signed offline documents and optional online activation.
 
 ## Technology direction
 
-Laravel 13 with PHP 8.3+ is the selected baseline (ADR-005), subject to the shared-hosting compatibility gate. CI verifies the migration set on MySQL 8.0 and MariaDB 11.4, and runs feature tests on PHP 8.3 and 8.4. The frontend will be server-rendered and responsive; Node will not be required on production hosting.
+Laravel 13 with PHP 8.3+ is the selected baseline (ADR-005), subject to the shared-hosting compatibility gate. CI verifies migrations on MySQL 8.0 and MariaDB 11.4 and runs feature tests on PHP 8.3 and 8.4. The frontend is server-rendered and responsive; Node is not required on production hosting.
 
 The preferred application shape is a **modular monolith**: one deployable application with strict domain boundaries. This is simpler to install and maintain than microservices while preserving future extensibility.
 
 ## Repository map
 
-- `docs/PRODUCT_SCOPE.md` — product scope and boundaries.
-- `docs/ARCHITECTURE.md` — architecture and technical decisions.
-- `docs/ROADMAP.md` — phased delivery plan.
-- `docs/SECURITY.md` — security, privacy and abuse-prevention requirements.
-- `docs/DEPLOYMENT.md` — hosting and self-hosting deployment targets.
-- `docs/DATABASE.md` — initial database schema and data boundaries.
+- docs/PRODUCT_SCOPE.md — product scope and boundaries.
+- docs/ARCHITECTURE.md — architecture and technical decisions.
+- docs/ROADMAP.md — phased delivery plan.
+- docs/SECURITY.md — security, privacy and abuse-prevention requirements.
+- docs/DEPLOYMENT.md — hosting and self-hosting deployment targets.
+- docs/DATABASE.md — initial database schema and data boundaries.
+- docs/LICENSING.md — licensing, signing keys and activation boundaries.
 
 ## Development status
 
-**Phases 1–4 foundation, identity, catalogue and customer order workflow are merged.** CI passes 28 tests / 112 assertions on PHP 8.3 and 8.4 and migration checks on MySQL 8.0/MariaDB 11.4. The application includes customer accounts, granular permissions, provider verification, public catalogue, versioned owner-authority consent, customer order tracking and staff fulfilment status history. Phase 5 provider-neutral payment ledger is merged; no live gateway is enabled. CI passes 33 tests / 130 assertions on PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migration checks. Phase 6 operations foundation is merged: customer email notifications, installation preflight, CLI installer lock and operator-confirmed mail test. Phase 7 now adds Ed25519 license signing and offline verification in review; no online activation or revocation is claimed. Automated backups, real hosting tests, Composer lock-file pinning, production SMTP verification, TOTP MFA and concrete payment-provider integration remain outstanding.
+**Phases 1–6 are merged.** The application includes Laravel foundation, customer/staff identity and permissions, verified service catalogue, customer order lifecycle with owner-authority consent, provider-neutral payment/refund ledger, customer email notifications and a CLI installer/preflight. The last Phase 6 baseline passed 37 tests / 152 assertions on PHP 8.3/8.4 and migration checks on MySQL 8.0/MariaDB 11.4.
+
+**Phase 7 licensing foundation is merged.** Ed25519 license issuance, one-time license-key display, hashed key storage and offline signature/expiry verification are implemented. Online activation, heartbeat and deactivation are also merged, with hashed installation identities/secrets and optional installation-limit enforcement. The latest activation CI passed 49 tests / 196 assertions on PHP 8.3 and 8.4 and migrations on MySQL 8.0/MariaDB 11.4.
+
+Still outstanding: signed offline activation receipts and revocation snapshots, license administration/transfer and key rotation, concurrency testing on a real MySQL/MariaDB workflow, Composer lock-file pinning, automated backup/restore, real cPanel/Plesk and VPS deployment tests, production SMTP verification, TOTP MFA implementation and a concrete payment-provider sandbox integration. No production hosting certification or live payment integration is claimed.
 
 ## Safety and lawful-use boundary
 
