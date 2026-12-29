@@ -21,7 +21,7 @@ return new class extends Migration
             $table->timestamp('deactivated_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['software_license_id', 'installation_fingerprint_hash']);
+            $table->unique(['software_license_id', 'installation_fingerprint_hash'], 'license_activations_license_fingerprint_unique');
             $table->index(['software_license_id', 'status']);
         });
     }
