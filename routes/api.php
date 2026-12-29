@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function (): void {
+Route::prefix('v1')->group(function (): void {\n    Route::prefix('licenses')->name('api.v1.licenses.')->middleware('throttle:10,1')->group(function (): void {\n        Route::post('/activate', [LicenseActivationController::class, 'activate'])->name('activate');\n        Route::post('/heartbeat', [LicenseActivationController::class, 'heartbeat'])->name('heartbeat');\n        Route::post('/deactivate', [LicenseActivationController::class, 'deactivate'])->name('deactivate');\n    });\n
     Route::get('/health', static function () {
         return response()->json([
             'status' => 'ok',
