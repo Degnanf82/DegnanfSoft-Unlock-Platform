@@ -110,6 +110,30 @@ class OfflineLicensingTest extends TestCase
         $this->assertFalse(app(LicenseVerifier::class)->verifyOffline($document));
     }
 
+    public function test_keypair_command_keeps_private_key_out_of_command_output(): void
+    {
+        $directory = storage_path('framework/testing/license-command-'.Str::random(8));
+        $privatePath = $directory.'/signing.key';
+        $publicPath = $directory.'/verification.json';
+
+        config([
+            'licensing.active_key_id' => 'command-test-key',
+            'licensing.signing_secret_key_path' => $privatePath,
+            'licensing.verification_keys_path' => $publicPath,
+        ]);
+
+        $this->artisan('platform:license:keypair')
+            ->assertExitCode(0)
+            ->doesntExpectOutput(base64_encode(random_bytes(SODIUM_CRYPTO_SIGN_SECRETKEYBYTES)));
+
+        $this->assertFileExists($privatePath);
+        $this->assertFileExists($publicPath);
+        $this->assertSame(0600, fileperms($privatePath) & 0777);
+        $keyring = json_decode((string) file_get_contents($publicPath), true);
+        $this->assertArrayHasKey('command-test-key', $keyring);
+        $this->assertSame(SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES, strlen(base64_decode($keyring['command-test-key'], true)));
+    }
+
     private function configureTestKeypair(): void
     {
         $directory = storage_path('framework/testing/license-keys-'.Str::random(8));
