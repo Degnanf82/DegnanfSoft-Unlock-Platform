@@ -16,8 +16,9 @@
 <body>
 <main>
     <h1>DegnanfSoft Unlock Platform</h1>
-    <p>The application foundation is running. Customer, catalogue, order and administration modules are not yet enabled.</p>
-    <p><a href="{{ route('services.index') }}">Browse services</a> · <a href="{{ route('login') }}">Customer/staff sign in</a></p>\n    <p>System health: <code>/up</code> · API health: <code>/api/v1/health</code></p>
+    <p>The application foundation is running. Browse the public service catalogue or sign in to your customer/staff account.</p>
+    <p><a href="{{ route('services.index') }}">Browse services</a> · <a href="{{ route('login') }}">Customer/staff sign in</a></p>
+    <p>System health: <code>/up</code> · API health: <code>/api/v1/health</code></p>
 </main>
 </body>
 </html>
