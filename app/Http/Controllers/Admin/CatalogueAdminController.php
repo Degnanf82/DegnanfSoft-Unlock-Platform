@@ -10,7 +10,6 @@ use App\Models\ServiceOffering;
 use App\Models\ServiceProvider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CatalogueAdminController extends Controller
