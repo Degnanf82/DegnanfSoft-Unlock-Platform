@@ -40,7 +40,7 @@ The preferred application shape is a **modular monolith**: one deployable applic
 
 ## Development status
 
-**Phases 1–3 foundation, identity and catalogue are merged.** CI passes 22 tests / 79 assertions on PHP 8.3 and 8.4 and migration checks on MySQL 8.0/MariaDB 11.4. The application includes customer accounts, permission-based staff/admin access, one-time first-admin provisioning, provider verification and a public service catalogue. Real cPanel/Plesk and VPS tests, Composer lock-file pinning, production SMTP verification, TOTP MFA implementation, installer, order workflow and payment integration remain outstanding.
+**Phases 1–4 foundation, identity, catalogue and customer order workflow are merged.** CI passes 28 tests / 112 assertions on PHP 8.3 and 8.4 and migration checks on MySQL 8.0/MariaDB 11.4. The application includes customer accounts, granular permissions, provider verification, public catalogue, versioned owner-authority consent, customer order tracking and staff fulfilment status history. Real cPanel/Plesk and VPS tests, Composer lock-file pinning, production SMTP verification, TOTP MFA implementation, installer and payment integration remain outstanding.
 
 ## Safety and lawful-use boundary
 
