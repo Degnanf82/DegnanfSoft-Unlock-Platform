@@ -77,13 +77,17 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 **Status:** provider-neutral ledger merged in PR #13. CI passed 33 tests / 130 assertions on PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migrations. Concrete provider selection, signed webhook adapter, retry/replay handling and reconciliation remain open. Wallet/crypto rails are not enabled by default.
 
 ## Phase 6 — Operations and integrations
-- Optional Telegram notifications.
-- Localization and multi-currency display.
-- Tax configuration with clear jurisdiction-specific limitations.
-- Installer, updater, backup and restore.
-- Shared-hosting and VPS deployment guides.
+- [x] Customer order receipt and customer-visible status email notifications.
+- [x] SMTP test command requiring explicit operator confirmation.
+- [x] Installation preflight for PHP/extensions, key, HTTPS, mail, storage, public layout, DB and lock state.
+- [x] CLI installer with atomic one-time lock and first-admin provisioning marker.
+- [x] Shared-hosting/VPS installation and manual backup/restore guidance.
+- [ ] Automated backup/restore tooling and verified clean restore.
+- [ ] Real SMTP delivery test on the target host.
+- [ ] Updater and optional Telegram integration.
+- [ ] Localization and multi-currency display.
 
-**Exit:** clean installation, upgrade and restore tested on both deployment targets.
+**Status:** initial operations/installer implementation in review. Real hosting and restore verification remain open.
 
 ## Phase 7 — Commercial licensing
 - License issuance and activation.

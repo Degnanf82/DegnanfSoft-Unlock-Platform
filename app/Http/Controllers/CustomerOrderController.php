@@ -7,6 +7,7 @@ use App\Http\Requests\StoreCustomerOrderRequest;
 use App\Models\AuditEvent;
 use App\Models\Order;
 use App\Models\ServiceOffering;
+use App\Notifications\OrderSubmittedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -91,6 +92,12 @@ class CustomerOrderController extends Controller
 
             return $order;
         });
+
+        try {
+            $order->customer->notify(new OrderSubmittedNotification($order));
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         return redirect()->route('orders.show', $order);
     }

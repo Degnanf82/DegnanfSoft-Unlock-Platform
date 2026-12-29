@@ -17,6 +17,14 @@ class CreateFirstAdministrator extends Command
 
     public function handle(): int
     {
+        $lockPath = (string) config('platform.install_lock_path');
+
+        if (app()->environment('production') && ! is_file($lockPath)) {
+            $this->error('Run php artisan platform:install first. The production installation lock is missing.');
+
+            return self::FAILURE;
+        }
+
         if (User::query()->whereHas('roles', fn ($query) => $query->where('slug', 'administrator'))->exists()) {
             $this->error('An administrator already exists. This one-time command is locked.');
 
@@ -87,6 +95,20 @@ class CreateFirstAdministrator extends Command
             $this->error('An administrator or account with that email already exists. No account was created.');
 
             return self::FAILURE;
+        }
+
+        if (is_file($lockPath)) {
+            $lock = json_decode((string) file_get_contents($lockPath), true);
+
+            if (is_array($lock)) {
+                $lock['first_admin_provisioned_at'] = now()->toIso8601String();
+                $written = file_put_contents($lockPath, json_encode($lock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                @chmod($lockPath, 0600);
+
+                if ($written === false) {
+                    $this->warn('Administrator created, but the install lock timestamp could not be updated. Check storage/app/private permissions.');
+                }
+            }
         }
 
         $this->info('The first administrator has been created. Store the credentials securely.');
