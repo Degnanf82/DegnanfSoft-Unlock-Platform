@@ -68,6 +68,37 @@ class ServiceCatalogueTest extends TestCase
         $this->assertTrue($provider->fresh()->isAuthorizedForPublication());
     }
 
+    public function test_published_offering_requires_a_currently_verified_provider(): void
+    {
+        $admin = $this->catalogueAdmin();
+        $category = ServiceCategory::query()->create([
+            'name' => 'Carrier services',
+            'slug' => 'carrier-services',
+            'is_active' => true,
+        ]);
+        $provider = ServiceProvider::query()->create([
+            'name' => 'Pending Partner',
+            'slug' => 'pending-partner',
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($admin)->withSession(['auth.session_version' => $admin->session_version])
+            ->post(route('admin.catalogue.offerings.store'), [
+                'service_category_id' => $category->id,
+                'service_provider_id' => $provider->id,
+                'name' => 'Pending publication',
+                'slug' => 'pending-publication',
+                'description' => 'A lawful service description.',
+                'price' => '19.99',
+                'currency' => 'GBP',
+                'status' => 'published',
+                'requires_customer_authorization' => false,
+            ])
+            ->assertSessionHasErrors('service_provider_id');
+
+        $this->assertDatabaseMissing('service_offerings', ['slug' => 'pending-publication']);
+    }
+
     public function test_offering_input_validates_price_currency_and_turnaround(): void
     {
         $admin = $this->catalogueAdmin();
