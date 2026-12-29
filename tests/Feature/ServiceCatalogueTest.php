@@ -99,6 +99,63 @@ class ServiceCatalogueTest extends TestCase
         $this->assertDatabaseMissing('service_offerings', ['slug' => 'pending-publication']);
     }
 
+    public function test_new_provider_starts_inactive_even_if_request_tries_to_activate_it(): void
+    {
+        $admin = $this->catalogueAdmin();
+
+        $this->actingAs($admin)->withSession(['auth.session_version' => $admin->session_version])
+            ->post(route('admin.catalogue.providers.store'), [
+                'name' => 'New Provider',
+                'slug' => 'new-provider',
+                'contact_email' => 'provider@example.test',
+                'is_active' => true,
+                'authorization_verified_at' => now()->toDateTimeString(),
+            ])->assertRedirect();
+
+        $this->assertDatabaseHas('service_providers', [
+            'slug' => 'new-provider',
+            'is_active' => false,
+            'authorization_verified_at' => null,
+        ]);
+    }
+
+    public function test_published_offering_always_requires_customer_authorization(): void
+    {
+        $admin = $this->catalogueAdmin();
+        $category = ServiceCategory::query()->create([
+            'name' => 'Authorized diagnostics',
+            'slug' => 'authorized-diagnostics',
+            'is_active' => true,
+        ]);
+        $provider = ServiceProvider::query()->create([
+            'name' => 'Verified Partner',
+            'slug' => 'verified-partner',
+            'is_active' => true,
+            'authorization_verified_at' => now(),
+        ]);
+
+        $this->actingAs($admin)->withSession(['auth.session_version' => $admin->session_version])
+            ->post(route('admin.catalogue.offerings.store'), [
+                'service_category_id' => $category->id,
+                'service_provider_id' => $provider->id,
+                'name' => 'Authorized diagnostic',
+                'slug' => 'authorized-diagnostic',
+                'description' => 'A lawful diagnostic service.',
+                'price' => '25.00',
+                'currency' => 'GBP',
+                'turnaround_min_hours' => 12,
+                'turnaround_max_hours' => 48,
+                'status' => 'published',
+                'requires_customer_authorization' => false,
+            ])->assertRedirect();
+
+        $this->assertDatabaseHas('service_offerings', [
+            'slug' => 'authorized-diagnostic',
+            'requires_customer_authorization' => true,
+            'status' => 'published',
+        ]);
+    }
+
     public function test_offering_input_validates_price_currency_and_turnaround(): void
     {
         $admin = $this->catalogueAdmin();
