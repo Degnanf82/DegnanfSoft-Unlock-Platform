@@ -107,6 +107,7 @@ class CustomerOrderController extends Controller
     public function cancel(Request $request, Order $order): RedirectResponse
     {
         abort_unless((int) $order->customer_id === (int) $request->user()->getKey(), 404);
+        abort_unless(in_array($order->status, [OrderStatus::Submitted, OrderStatus::UnderReview], true), 409);
 
         app(\App\Services\OrderWorkflow::class)->transition(
             $order,
