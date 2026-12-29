@@ -48,7 +48,7 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 - [ ] CI/security review and deployment verification.
 - [ ] Search/filter enhancements, localization and accessibility review.
 
-**Status:** initial implementation is in review; order-time consent capture remains in Phase 4.
+**Status:** initial catalogue and storefront merged in PR #9. CI passed 22 tests / 79 assertions on PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migrations. Order-time consent capture remains in Phase 4.
 
 ## Phase 4 — Orders and customer portal
 - Cart/checkout and order creation.
