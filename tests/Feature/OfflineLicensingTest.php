@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\Licensing\LicenseIssuer;
+use App\Services\Licensing\LicenseSigner;
+use App\Services\Licensing\LicenseVerifier;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class OfflineLicensingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_issued_license_is_signed_offline_and_raw_key_is_not_persisted(): void
+    {
+        $this->configureTestKeypair();
+        $actor = User::factory()->create();
+
+        $issued = app(LicenseIssuer::class)->issue([
+            'customer_name' => 'Example Customer',
+            'customer_email' => 'licenses@example.test',
+            'plan_code' => 'standard',
+            'starts_at' => now()->subMinute()->toDateTimeString(),
+            'expires_at' => now()->addYear()->toDateTimeString(),
+            'max_installations' => 3,
+            'features' => ['catalogue', 'orders', 'reports'],
+        ], $actor);
+
+        $this->assertTrue(app(LicenseVerifier::class)->verifyOffline($issued->offlineDocument));
+        $this->assertDatabaseHas('software_licenses', [
+            'license_id' => $issued->license->license_id,
+            'license_key_hash' => hash('sha256', strtoupper($issued->rawLicenseKey)),
+            'key_prefix' => substr($issued->rawLicenseKey, 0, 9),
+        ]);
+        $this->assertStringNotContainsString($issued->rawLicenseKey, json_encode($issued->license->getAttributes()));
+        $this->assertArrayNotHasKey('private_key', $issued->offlineDocument);
+        $this->assertSame(3, $issued->license->max_installations);
+    }
+
+    public function test_altered_payload_and_invalid_signature_are_rejected(): void
+    {
+        $this->configureTestKeypair();
+
+        $issued = app(LicenseIssuer::class)->issue([
+            'customer_name' => 'Example Customer',
+            'customer_email' => 'licenses@example.test',
+            'plan_code' => 'standard',
+            'starts_at' => now()->subMinute()->toDateTimeString(),
+            'expires_at' => null,
+            'max_installations' => null,
+            'features' => ['catalogue'],
+        ]);
+
+        $tampered = $issued->offlineDocument;
+        $tampered['payload']['plan_code'] = 'enterprise';
+        $this->assertFalse(app(LicenseVerifier::class)->verifyOffline($tampered));
+
+        $invalidSignature = $issued->offlineDocument;
+        $invalidSignature['signature'] = base64_encode(random_bytes(SODIUM_CRYPTO_SIGN_BYTES));
+        $this->assertFalse(app(LicenseVerifier::class)->verifyOffline($invalidSignature));
+    }
+
+    public function test_expired_and_not_yet_valid_signed_documents_are_rejected(): void
+    {
+        $this->configureTestKeypair();
+        $signer = app(LicenseSigner::class);
+        $verifier = app(LicenseVerifier::class);
+
+        $expired = [
+            'license_id' => (string) Str::ulid(),
+            'plan_code' => 'standard',
+            'features' => [],
+            'starts_at' => now()->subDays(3)->toIso8601String(),
+            'expires_at' => now()->subDay()->toIso8601String(),
+            'key_id' => 'test-key',
+        ];
+        $expiredDocument = ['payload' => $expired, 'signature' => $signer->sign($expired)];
+        $this->assertFalse($verifier->verifyOffline($expiredDocument));
+
+        $future = [
+            'license_id' => (string) Str::ulid(),
+            'plan_code' => 'standard',
+            'features' => [],
+            'starts_at' => now()->addDay()->toIso8601String(),
+            'expires_at' => null,
+            'key_id' => 'test-key',
+        ];
+        $futureDocument = ['payload' => $future, 'signature' => $signer->sign($future)];
+        $this->assertFalse($verifier->verifyOffline($futureDocument));
+    }
+
+    public function test_unknown_key_id_is_rejected(): void
+    {
+        $this->configureTestKeypair();
+        $signer = app(LicenseSigner::class);
+        $payload = [
+            'license_id' => (string) Str::ulid(),
+            'plan_code' => 'standard',
+            'features' => [],
+            'starts_at' => now()->subMinute()->toIso8601String(),
+            'expires_at' => null,
+            'key_id' => 'missing-key',
+        ];
+
+        $document = ['payload' => $payload, 'signature' => $signer->sign($payload)];
+
+        $this->assertFalse(app(LicenseVerifier::class)->verifyOffline($document));
+    }
+
+    private function configureTestKeypair(): void
+    {
+        $directory = storage_path('framework/testing/license-keys-'.Str::random(8));
+        if (! is_dir($directory)) {
+            mkdir($directory, 0700, true);
+        }
+
+        $keyPair = sodium_crypto_sign_keypair();
+        $secretPath = $directory.'/signing.key';
+        $publicPath = $directory.'/verification.json';
+
+        file_put_contents($secretPath, base64_encode(sodium_crypto_sign_secretkey($keyPair)));
+        file_put_contents($publicPath, json_encode([
+            'test-key' => base64_encode(sodium_crypto_sign_publickey($keyPair)),
+        ]));
+
+        config([
+            'licensing.active_key_id' => 'test-key',
+            'licensing.signing_secret_key_path' => $secretPath,
+            'licensing.verification_keys_path' => $publicPath,
+        ]);
+    }
+}
