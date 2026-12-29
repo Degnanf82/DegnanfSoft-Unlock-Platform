@@ -64,3 +64,31 @@ Never ship default production credentials or leave setup endpoints enabled after
 ## Certification status
 
 The automated migration smoke tests pass on MySQL 8.0 and MariaDB 11.4. No external shared-hosting provider or VPS has yet been certified. Certification requires an actual deployment test covering web/CLI PHP, extensions, document root, permissions, database connectivity, outbound HTTPS, uploads, cron and backup/restore.
+
+
+## First installation commands
+
+After uploading the application outside the public web root and configuring the environment file:
+
+1. Configure a real HTTPS APP_URL, generate APP_KEY and set APP_DEBUG=false.
+2. Configure a real SMTP transport and sender address.
+3. Confirm the web server document root points to the application's public/ directory (this must be checked in cPanel/Plesk or the VPS web-server configuration; the CLI cannot inspect the hosting panel).
+4. Run the server preflight: php artisan platform:check.
+5. Run the one-time database installer: php artisan platform:install.
+6. Provision the first administrator interactively: php artisan platform:admin:create.
+7. Verify mail delivery with php artisan platform:mail:test recipient@example.com and explicitly confirm the send prompt.
+8. Confirm the installation lock exists at storage/app/private/install.lock and is not reachable through the web server.
+
+The installer runs outstanding migrations and writes a one-time lock only after successful preflight and migration. The first-admin command records its provisioning timestamp in that lock. Re-running installation is blocked. If installation is interrupted, inspect the database and lock state before attempting recovery; do not delete the lock casually.
+
+## Email behavior
+
+Order receipt and customer-visible status emails are sent synchronously after the database operation. Mail errors are logged and do not roll back an order or status change. Internal staff notes are never included in customer emails. Production SMTP must be tested before relying on notifications.
+
+## Backup and restore
+
+- Store backups outside the public web root and preferably off-server.
+- Include database and non-public uploaded files; exclude .env, keys and runtime logs from any package shared outside the trusted operations team.
+- Encrypt backups at rest and restrict access to the smallest possible operator group.
+- Test restores into an isolated clean database before upgrades.
+- The application does not yet ship an automated backup/restore command; use the hosting provider's supported backup tooling until that release milestone is implemented.
