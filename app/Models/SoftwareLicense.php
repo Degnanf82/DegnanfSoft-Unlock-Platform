@@ -48,7 +48,7 @@ class SoftwareLicense extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function isCurrentlyValid(): bool
+    public function activations(): HasMany\n    {\n        return $this->hasMany(LicenseActivation::class);\n    }\n\n    public function isCurrentlyValid(): bool
     {
         return $this->status === LicenseStatus::Active
             && $this->starts_at->lessThanOrEqualTo(now())
