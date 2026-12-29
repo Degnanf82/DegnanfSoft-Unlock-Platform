@@ -122,9 +122,9 @@ class OfflineLicensingTest extends TestCase
             'licensing.verification_keys_path' => $publicPath,
         ]);
 
-        $this->artisan('platform:license:keypair')
-            ->assertExitCode(0)
-            ->doesntExpectOutput(base64_encode(random_bytes(SODIUM_CRYPTO_SIGN_SECRETKEYBYTES)));
+        $this->artisan('platform:license:keypair')->assertExitCode(0);
+        $privateKey = (string) file_get_contents($privatePath);
+        $this->assertStringNotContainsString($privateKey, Artisan::output());
 
         $this->assertFileExists($privatePath);
         $this->assertFileExists($publicPath);
