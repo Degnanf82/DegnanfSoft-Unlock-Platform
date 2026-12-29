@@ -18,7 +18,7 @@
             <p>Status: <strong>{{ $license->status->value }}</strong> · Active installations: {{ $license->active_activations_count }} / {{ $license->max_installations ?? 'Unlimited' }}</p>
             <p>Issued: {{ $license->issued_at?->toDayDateTimeString() }} · Expires: {{ $license->expires_at?->toDayDateTimeString() ?? 'No expiry configured' }}</p>
 
-            @if ($license->status === \\App\\Enums\\LicenseStatus::Active)
+            @if ($license->status === \App\Enums\LicenseStatus::Active)
                 <form method="POST" action="{{ route('admin.licenses.suspend', $license) }}" style="margin: .5rem 0;">
                     @csrf
                     <label>Reason <input name="reason" maxlength="255" minlength="5" required></label>
@@ -26,7 +26,7 @@
                 </form>
             @endif
 
-            @if ($license->status !== \\App\\Enums\\LicenseStatus::Revoked)
+            @if ($license->status !== \App\Enums\LicenseStatus::Revoked)
                 <form method="POST" action="{{ route('admin.licenses.revoke', $license) }}" style="margin: .5rem 0;">
                     @csrf
                     <label>Reason <input name="reason" maxlength="255" minlength="5" required></label>
