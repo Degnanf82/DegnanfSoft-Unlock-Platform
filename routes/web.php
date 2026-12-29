@@ -29,5 +29,10 @@ Route::middleware(['auth', 'session.version'])->group(function (): void {
 
     Route::prefix('admin')->name('admin.')->middleware('permission:admin.access')->group(function (): void {
         Route::get('/', AdminHomeController::class)->name('home');
+        Route::view('/settings', 'admin.settings')->middleware('permission:settings.manage')->name('settings');
+    });
+
+    Route::prefix('staff')->name('staff.')->middleware('permission:orders.manage')->group(function (): void {
+        Route::view('/orders', 'staff.orders')->name('orders');
     });
 });
