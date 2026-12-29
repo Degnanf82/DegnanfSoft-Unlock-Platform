@@ -9,17 +9,22 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 - Define coding standards, CI checks, secrets policy and test strategy.
 - Validate the selected framework against representative shared hosting and VPS environments.
 
-**Status:** framework baseline selected (Laravel 13 / PHP 8.3+). Actual shared-hosting compatibility remains an explicit gate.
+**Status:** Laravel 13 / PHP 8.3+ selected and recorded in ADR-005. Framework comparison and CI baseline are complete. Real hosting-provider compatibility remains open.
 
 ## Phase 1 — Application skeleton
-- Composer project and framework/bootstrap.
-- Environment configuration and safe defaults.
-- Database connection and first migration.
-- Health/readiness endpoint.
-- Error handling, structured logging and automated CI.
-- Minimal responsive admin shell and public storefront shell.
+- [x] Composer project and framework/bootstrap.
+- [x] Environment configuration and safe defaults.
+- [x] Database connection and first migrations (platform settings and audit events).
+- [x] Health/readiness endpoints.
+- [x] Automated CI on PHP 8.3 and 8.4.
+- [x] Migration smoke tests on MySQL 8.0 and MariaDB 11.4.
+- [x] Minimal public landing page.
+- [ ] Lock dependency versions in a committed Composer lock file.
+- [ ] Complete structured error/logging policy and runtime health checks.
+- [ ] Minimal protected admin shell.
+- [ ] Test clean deployment on representative shared hosting and VPS.
 
-**Exit:** clean install boots locally and in a deployment-like environment; tests and static checks pass.
+**Status:** foundation and database schema merged. Phase 1 remains open for reproducible dependency locking, admin shell and real deployment proof.
 
 ## Phase 2 — Identity and permissions
 - Customer registration/login/reset.
@@ -82,4 +87,4 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 
 ## Current status
 
-Framework selection is documented. Executable application code, the shared-hosting proof-of-compatibility and VPS deployment proof remain outstanding.
+Laravel 13 application foundation and first database migrations are merged. CI verifies PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migrations. The next milestone is dependency locking and deployment/installer proof, then secure identity and permissions.
