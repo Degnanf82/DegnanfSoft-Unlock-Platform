@@ -5,11 +5,11 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 ## Phase 0 — Foundation and technical validation
 - Confirm repository privacy and project boundaries.
 - Define product scope, lawful-use policy and architecture.
-- Validate supported PHP/database versions against representative shared hosting and VPS environments.
-- Compare framework options and select one with a documented ADR.
+- Compare maintained PHP frameworks and select one with a documented ADR.
 - Define coding standards, CI checks, secrets policy and test strategy.
+- Validate the selected framework against representative shared hosting and VPS environments.
 
-**Exit:** approved technical baseline and reproducible local development setup.
+**Status:** framework baseline selected (Laravel 13 / PHP 8.3+). Actual shared-hosting compatibility remains an explicit gate.
 
 ## Phase 1 — Application skeleton
 - Composer project and framework/bootstrap.
@@ -82,4 +82,4 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 
 ## Current status
 
-Phase 0 documentation is initialized. Technical compatibility, framework choice and executable application code remain outstanding.
+Framework selection is documented. Executable application code, the shared-hosting proof-of-compatibility and VPS deployment proof remain outstanding.
