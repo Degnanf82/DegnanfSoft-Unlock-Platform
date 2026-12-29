@@ -64,12 +64,17 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 **Status:** order workflow merged in PR #11. CI passed 28 tests / 112 assertions on PHP 8.3/8.4 and migrations on MySQL 8.0/MariaDB 11.4. Email notifications remain pending production SMTP setup.
 
 ## Phase 5 — Payments and refunds
-- Payment adapter contract and sandbox integration(s).
-- Signed webhook verification and idempotency.
-- Refund workflow and reconciliation.
-- Immutable transaction ledger and audit trails.
+- [x] Provider-neutral payment intent and transaction schemas using integer minor units.
+- [x] Append-only capture/refund ledger with refund-over-capture prevention.
+- [x] Idempotent provider transaction recording.
+- [x] Webhook event deduplication by provider/event ID and payload hash.
+- [x] Gateway adapter contract requiring signature/timestamp/replay verification.
+- [x] Audit events for capture and refund records.
+- [ ] Select initial payment provider(s) and settlement currencies.
+- [ ] Implement concrete sandbox adapter and signed webhook endpoint.
+- [ ] Add provider-specific retry, invalid-signature and reconciliation tests.
 
-**Exit:** verified payment lifecycle tested against duplicate, delayed, invalid and replayed webhook events.
+**Status:** provider-neutral ledger implementation in review. No live payment provider is enabled; wallet/crypto rails are not enabled by default.
 
 ## Phase 6 — Operations and integrations
 - Optional Telegram notifications.
