@@ -86,3 +86,11 @@ Email delivery for password reset must be configured and tested before enabling 
 - A concrete adapter must verify signatures, timestamps and replay windows before emitting a verified webhook object.
 - No card data, CVV, bank credentials, provider secrets, private keys or wallet seed phrases are stored.
 - No real payment provider is configured or enabled at this stage.
+
+
+## Installation lock and notification privacy
+
+- The installer writes a lock under storage/app/private, outside the public document root.
+- The first-admin command records completion in the lock; no default credentials are shipped.
+- Customer email notifications contain order reference, service name and customer-visible status only. Device make/model, customer notes, internal staff notes, passwords and payment data are excluded.
+- Mail transport errors are logged but do not undo a committed order or status change.
