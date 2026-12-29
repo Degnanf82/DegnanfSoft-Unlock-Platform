@@ -2,7 +2,6 @@
 
 namespace App\Services\Licensing;
 
-use App\Enums\LicenseStatus;
 use App\Models\AuditEvent;
 use App\Models\LicenseActivation;
 use App\Models\SoftwareLicense;
@@ -58,6 +57,7 @@ class LicenseActivationService
                 ]);
             }
 
+            // A repeated activation rotates the secret so a lost token can be replaced.
             $activationToken = Str::random(64);
             $now = now();
 
@@ -90,7 +90,6 @@ class LicenseActivationService
                 'metadata' => [
                     'license_id' => $license->license_id,
                     'activation_id' => $activation->activation_id,
-                    'installation_name' => $installationName,
                 ],
                 'occurred_at' => $now,
             ]);
