@@ -36,7 +36,7 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 - [ ] Configure and verify real production email delivery.
 - [ ] Implement and test MFA for privileged accounts.
 
-**Status:** identity/RBAC implementation is in review; Phase 2 is not complete until CI and security review pass.
+**Status:** identity/RBAC baseline merged in PR #7. CI passed 15 tests / 52 assertions on PHP 8.3 and 8.4, and migrations passed on MySQL 8.0 and MariaDB 11.4. Production SMTP verification and TOTP MFA implementation remain security-hardening tasks.
 
 ## Phase 3 — Catalogue and storefront
 - Categories, service records, pricing, currency and turnaround.
