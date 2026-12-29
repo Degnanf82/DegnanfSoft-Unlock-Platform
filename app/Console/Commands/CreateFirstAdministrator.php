@@ -89,6 +89,18 @@ class CreateFirstAdministrator extends Command
             return self::FAILURE;
         }
 
+        $lockPath = (string) config('platform.install_lock_path');
+
+        if (is_file($lockPath)) {
+            $lock = json_decode((string) file_get_contents($lockPath), true);
+
+            if (is_array($lock)) {
+                $lock['first_admin_provisioned_at'] = now()->toIso8601String();
+                file_put_contents($lockPath, json_encode($lock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                @chmod($lockPath, 0600);
+            }
+        }
+
         $this->info('The first administrator has been created. Store the credentials securely.');
 
         return self::SUCCESS;
