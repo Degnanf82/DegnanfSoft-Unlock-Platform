@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\LicenseStatus;
-use App\Models\SoftwareLicense;
+use App\Models\LicenseActivation;
 use App\Services\Licensing\LicenseActivationService;
 use App\Services\Licensing\LicenseIssuer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +14,7 @@ class LicenseActivationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_license_activation_stores_only_hashes_and_issues_a_secret_once(): void
+    public function test_license_activation_stores_only_hashes_and_issues_a_secret(): void
     {
         $this->configureTestKeypair();
         $issued = $this->issueLicense(2);
@@ -39,7 +39,7 @@ class LicenseActivationTest extends TestCase
         ]);
     }
 
-    public function test_duplicate_activation_is_idempotent_and_rotates_the_activation_secret(): void
+    public function test_repeated_activation_keeps_one_record_and_rotates_the_secret(): void
     {
         $this->configureTestKeypair();
         $issued = $this->issueLicense(1);
@@ -51,7 +51,7 @@ class LicenseActivationTest extends TestCase
 
         $this->assertSame($first['activation_id'], $second['activation_id']);
         $this->assertNotSame($first['activation_token'], $second['activation_token']);
-        $this->assertSame(1, App\Models\LicenseActivation::query()->count());
+        $this->assertSame(1, LicenseActivation::query()->count());
         $this->assertFalse($service->heartbeat($first['activation_id'], $first['activation_token']));
         $this->assertTrue($service->heartbeat($second['activation_id'], $second['activation_token']));
     }
@@ -75,10 +75,11 @@ class LicenseActivationTest extends TestCase
         $this->assertSame('active', $second['status']);
     }
 
-    public function test_expired_suspended_and_revoked_licenses_cannot_be_activated(): void
+    public function test_expired_license_cannot_be_activated(): void
     {
         $this->configureTestKeypair();
         $expired = $this->issueLicense(1, now()->subDay()->toDateTimeString());
+
         $this->expectException(\Illuminate\Validation\ValidationException::class);
         app(LicenseActivationService::class)->activate($expired->rawLicenseKey, Str::random(48));
     }
@@ -94,7 +95,7 @@ class LicenseActivationTest extends TestCase
             try {
                 app(LicenseActivationService::class)->activate($issued->rawLicenseKey, Str::random(48));
                 $this->fail('A non-active license must not be activated.');
-            } catch (\\Illuminate\\Validation\\ValidationException) {
+            } catch (\Illuminate\Validation\ValidationException) {
                 $this->assertDatabaseCount('license_activations', 0);
             }
         }
