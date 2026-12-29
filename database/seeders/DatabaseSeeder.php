@@ -1,10 +1,10 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\Permission;
-use App\Models\Role;
-use Illuminate\Database\Seeder;
+use App\\Models\\Permission;
+use App\\Models\\Role;
+use Illuminate\\Database\\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Manage orders', 'slug' => 'orders.manage'],
             ['name' => 'Manage payments', 'slug' => 'payments.manage'],
             ['name' => 'Manage settings', 'slug' => 'settings.manage'],
+            ['name' => 'Manage software licences', 'slug' => 'licenses.manage'],
         ] as $permission) {
             Permission::query()->firstOrCreate(['slug' => $permission['slug']], ['name' => $permission['name']]);
         }
