@@ -26,24 +26,27 @@ class CreateFirstAdministrator extends Command
         $name = trim((string) $this->ask('Administrator name'));
         $email = mb_strtolower(trim((string) $this->ask('Administrator email')));
         $password = (string) $this->secret('Administrator password (minimum 16 characters)');
+        $confirmation = (string) $this->secret('Confirm administrator password');
 
-        if ($name === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($password) < 16) {
-            $this->error('Invalid name/email or password shorter than 16 characters.');
-
-            return self::INVALID;
-        }
-
-        if (User::query()->where('email', $email)->exists()) {
-            $this->error('That email address is already registered.');
+        if ($name === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($password) < 16 || ! hash_equals($password, $confirmation)) {
+            $this->error('Invalid name/email, password shorter than 16 characters, or password confirmation mismatch.');
 
             return self::INVALID;
         }
 
-        DB::transaction(function () use ($name, $email, $password): void {
+        $created = DB::transaction(function () use ($name, $email, $password): bool {
             $role = Role::query()->firstOrCreate(
                 ['slug' => 'administrator'],
                 ['name' => 'Administrator', 'description' => 'Full platform administration'],
             );
+
+            // Serialize concurrent first-admin attempts on the unique administrator role row.
+            $role = Role::query()->whereKey($role->getKey())->lockForUpdate()->firstOrFail();
+
+            if (User::query()->whereHas('roles', fn ($query) => $query->where('slug', 'administrator'))->exists()
+                || User::query()->where('email', $email)->exists()) {
+                return false;
+            }
 
             $permissions = collect([
                 ['name' => 'Access administration', 'slug' => 'admin.access'],
@@ -76,7 +79,15 @@ class CreateFirstAdministrator extends Command
                 'metadata' => ['provisioning' => 'interactive_cli'],
                 'occurred_at' => now(),
             ]);
+
+            return true;
         });
+
+        if (! $created) {
+            $this->error('An administrator or account with that email already exists. No account was created.');
+
+            return self::FAILURE;
+        }
 
         $this->info('The first administrator has been created. Store the credentials securely.');
 
