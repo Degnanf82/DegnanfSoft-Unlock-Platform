@@ -10,7 +10,7 @@ class InstallPreflight
     {
         $requiredExtensions = [
             'ctype', 'curl', 'dom', 'fileinfo', 'filter', 'hash',
-            'mbstring', 'openssl', 'pcre', 'pdo', 'session', 'tokenizer', 'xml',
+            'mbstring', 'openssl', 'pcre', 'pdo', 'session', 'sodium', 'tokenizer', 'xml',
         ];
         $missingExtensions = array_values(array_filter(
             $requiredExtensions,
