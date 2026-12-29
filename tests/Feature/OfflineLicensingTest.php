@@ -7,6 +7,7 @@ use App\Services\Licensing\LicenseSigner;
 use App\Services\Licensing\LicenseVerifier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
