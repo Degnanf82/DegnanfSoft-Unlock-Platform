@@ -83,6 +83,35 @@ class LicenseActivationTest extends TestCase
         app(LicenseActivationService::class)->activate($expired->rawLicenseKey, Str::random(48));
     }
 
+    public function test_suspended_and_revoked_licenses_cannot_be_activated(): void
+    {
+        $this->configureTestKeypair();
+
+        foreach ([LicenseStatus::Suspended, LicenseStatus::Revoked] as $status) {
+            $issued = $this->issueLicense(1);
+            $issued->license->update(['status' => $status]);
+
+            try {
+                app(LicenseActivationService::class)->activate($issued->rawLicenseKey, Str::random(48));
+                $this->fail('A non-active license must not be activated.');
+            } catch (\\Illuminate\\Validation\\ValidationException) {
+                $this->assertDatabaseCount('license_activations', 0);
+            }
+        }
+    }
+
+    public function test_invalid_activation_secret_cannot_heartbeat_or_deactivate(): void
+    {
+        $this->configureTestKeypair();
+        $issued = $this->issueLicense(1);
+        $activation = app(LicenseActivationService::class)->activate($issued->rawLicenseKey, Str::random(48));
+        $service = app(LicenseActivationService::class);
+
+        $this->assertFalse($service->heartbeat($activation['activation_id'], Str::random(64)));
+        $this->assertFalse($service->deactivate($activation['activation_id'], Str::random(64)));
+        $this->assertTrue($service->heartbeat($activation['activation_id'], $activation['activation_token']));
+    }
+
     public function test_public_activation_api_returns_no_license_key_and_supports_deactivation(): void
     {
         $this->configureTestKeypair();
