@@ -90,12 +90,16 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 **Status:** operations/installer foundation merged in PR #15. CI passed 37 tests / 152 assertions on PHP 8.3/8.4 and MySQL/MariaDB migration checks. Automated backup/restore, real SMTP and hosting-provider certification remain open.
 
 ## Phase 7 — Commercial licensing
-- License issuance and activation.
-- Online validation and documented offline grace/activation mode.
-- Installation binding, transfer/deactivation and support policy.
-- License admin tools and customer documentation.
+- [x] Ed25519 keypair generation with private key stored outside the public web root.
+- [x] License issuance command with configurable plan/features/validity/installation limit.
+- [x] Raw license key shown once; database stores only a SHA-256 hash.
+- [x] Signed offline license document and local signature/expiry verification.
+- [ ] Online activation, heartbeat, transfer and revocation.
+- [ ] Installation binding and offline activation file.
+- [ ] License admin UI, key rotation tooling and support policy.
+- [ ] Product-owner decisions on pricing, lifetime/recurring terms and default limits.
 
-**Exit:** license enforcement is resilient to temporary network outages and does not expose signing secrets.
+**Status:** offline signing foundation in review; no online activation or revocation is claimed.
 
 ## Phase 8 — Hardening and release
 - Threat model and security review.
