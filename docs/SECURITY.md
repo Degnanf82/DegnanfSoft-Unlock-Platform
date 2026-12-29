@@ -1,0 +1,52 @@
+# Security, privacy and acceptable use
+
+## Security baseline
+
+- Use maintained PHP/runtime and dependency versions; monitor security advisories.
+- Keep secrets in environment variables or protected server-side configuration, never in Git.
+- Keep the document root restricted to the public directory.
+- Enforce HTTPS in production.
+- Hash passwords with PHP's password hashing APIs using current secure defaults.
+- Protect state-changing browser requests against CSRF.
+- Escape output contextually to prevent XSS; use parameterized database queries.
+- Validate input server-side and apply authorization checks at the use-case boundary.
+- Apply rate limits and abuse monitoring to login, password reset, checkout, order lookup and webhooks.
+- Use secure, HttpOnly, SameSite cookies and rotate session identifiers after authentication.
+- Restrict uploads by type, size and content; store outside the public web root.
+- Log security-relevant events without logging passwords, tokens, full payment data or unnecessary personal data.
+- Provide least-privilege staff roles and require re-authentication for high-risk changes where appropriate.
+
+## Payments and financial records
+
+- Never store raw card numbers or CVV.
+- Use hosted/tokenized payment-provider flows where possible.
+- Verify webhook signatures and provider event authenticity.
+- Treat browser return URLs as informational, not proof of payment.
+- Make webhook processing idempotent.
+- Keep immutable transaction history; corrections use reversal/compensating entries.
+- Separate payment status, order status and refund status.
+- Do not silently edit balances or financial records.
+
+## Privacy
+
+- Collect only information required to fulfil a legitimate service.
+- Publish a clear privacy notice and retention schedule before launch.
+- Support appropriate access, export, correction and deletion workflows, subject to lawful retention duties.
+- Avoid exposing full IMEI/serial, email, phone or order details in public URLs and notifications.
+- Define processor/controller responsibilities and data-processing agreements where required.
+- Review UK GDPR and Data Protection Act obligations before commercial release.
+
+## Device-service acceptable use
+
+The platform must require providers and customers to act with lawful authority over the device and service request. Where risk warrants it, require ownership/authorization evidence and retain a minimal audit record with controlled access.
+
+Prohibited categories include stolen-device handling, account takeover, unauthorized access, bypass of anti-theft/activation-lock/FRP or equivalent security controls, IMEI/serial alteration or cloning, fraudulent claims and unauthorized surveillance/interception.
+
+Provide reporting, suspension and escalation processes for suspicious orders. Do not publish sensitive proof documents to the storefront or expose them to unrelated staff.
+
+## Operational controls
+
+- Admin audit trail for login, permission changes, catalogue edits, provider configuration, order changes, refunds, wallet adjustments, license actions and exports.
+- Backups encrypted at rest and access restricted; periodically test restoration.
+- Updates must be versioned, integrity checked and preceded by backup guidance.
+- Provide a security contact and responsible disclosure process before public release.
