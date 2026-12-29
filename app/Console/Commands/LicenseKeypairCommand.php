@@ -54,6 +54,13 @@ class LicenseKeypairCommand extends Command
             return self::FAILURE;
         }
 
+        if (isset($keyring[$keyId])) {
+            @unlink($privatePath);
+            $this->error('This key ID already exists in the verification registry. Choose a new key ID for rotation.');
+
+            return self::FAILURE;
+        }
+
         $keyring[$keyId] = $public;
         $written = file_put_contents($publicPath, json_encode($keyring, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
 
