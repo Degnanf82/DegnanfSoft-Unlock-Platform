@@ -75,3 +75,14 @@ Email delivery for password reset must be configured and tested before enabling 
 - The public listing and direct detail routes share the same publication scope.
 - Every service offering requires customer authorization; the form does not accept a request to disable this requirement.
 - Provider credentials and API secrets are not stored in provider/catalogue records.
+
+
+## Payment data boundary
+
+- Payment amounts are integer minor units; no floating-point arithmetic is used for ledger amounts.
+- Captures must match their intent amount/currency. Refunds must reference a successful capture and cannot exceed its remaining refundable balance.
+- Payment transaction records are append-only.
+- Webhook idempotency uses provider + event ID and a SHA-256 payload hash. Raw webhook payloads are not stored.
+- A concrete adapter must verify signatures, timestamps and replay windows before emitting a verified webhook object.
+- No card data, CVV, bank credentials, provider secrets, private keys or wallet seed phrases are stored.
+- No real payment provider is configured or enabled at this stage.
