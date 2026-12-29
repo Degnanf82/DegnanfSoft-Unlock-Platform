@@ -51,13 +51,17 @@ Work in small, reviewable phases. Every phase ends with tests, documentation upd
 **Status:** initial catalogue and storefront merged in PR #9. CI passed 22 tests / 79 assertions on PHP 8.3/8.4 and MySQL 8.0/MariaDB 11.4 migrations. Order-time consent capture remains in Phase 4.
 
 ## Phase 4 — Orders and customer portal
-- Cart/checkout and order creation.
-- Validated order state machine and status history.
-- Staff queue, assignment and fulfilment notes.
-- Customer order history and tracking.
-- Email notifications.
+- [x] Customer order creation from published offerings.
+- [x] Versioned owner-authority consent and timestamp.
+- [x] Immutable service/provider/price/currency snapshots.
+- [x] Customer order history and ownership-protected detail pages.
+- [x] Staff queue and permission-protected status updates.
+- [x] Explicit status state machine and append-only status history.
+- [x] Internal notes separated from customer-visible updates.
+- [x] Customer cancellation restricted to early states.
+- [ ] Email notifications.
 
-**Exit:** full order lifecycle works without a payment gateway.
+**Status:** order workflow merged in PR #11. CI passed 28 tests / 112 assertions on PHP 8.3/8.4 and migrations on MySQL 8.0/MariaDB 11.4. Email notifications remain pending production SMTP setup.
 
 ## Phase 5 — Payments and refunds
 - Payment adapter contract and sandbox integration(s).
