@@ -127,6 +127,7 @@ class LicenseActivationTest extends TestCase
             'license_id',
             'activation_id',
             'activation_token',
+            'activation_receipt' => ['payload' => ['document_type', 'license_id', 'activation_id', 'offline_valid_until', 'key_id'], 'signature'],
             'status',
             'activated_at',
         ])->assertJsonMissing(['license_key']);
