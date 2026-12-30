@@ -19,7 +19,7 @@ The signed payload includes customer identity, plan code, feature codes, start/e
 
 The offline verifier checks payload structure, Ed25519 signature, start date and expiry date. It requires no external API or AI service.
 
-Offline document verification does not query the central database. It cannot learn about a later revocation or enforce an installation limit. A signed activation receipt/revocation snapshot is a separate release requirement.
+Offline document verification does not query the central database. It cannot enforce installation limits. Activation now returns a signed receipt, and the operator can export a signed revocation snapshot. An offline client must verify both documents with public keys only, reject expired documents, and reject a snapshot generated before the receipt's activation time. A revocation made after the latest snapshot can remain unknown offline until a fresh snapshot is delivered; this exposure is bounded by the configured snapshot TTL, not eliminated.
 
 ## Online activation foundation
 
@@ -35,15 +35,25 @@ Each installation supplies a random application-generated installation identity 
 
 The activation secret is random, stored only as a SHA-256 hash and returned only on activation. Repeating activation for the same installation rotates the secret, allowing recovery if it is lost and invalidating the previous secret. Heartbeat and deactivation require the activation ID and secret. Deactivation releases an installation slot. Security events are audited without recording the secret or raw installation identity.
 
-## Outstanding licensing work
+## Signed activation receipts and revocation snapshots
 
-- Signed activation receipts with a configurable offline grace policy.
-- A signed revocation snapshot or documented online-only revocation guarantee.
-- Administrative suspend/revoke and installation deactivation for controlled transfers are implemented in the current review branch. Reissue and customer self-service transfer remain outstanding.
+The activation API returns a signed `activation_receipt` alongside the one-time activation token. The receipt binds the licence ID, activation ID, plan/features, activation timestamp and licence expiry. Its `offline_valid_until` is the earlier of the licence expiry and the configured grace deadline.
+
+Set `LICENSE_OFFLINE_GRACE_HOURS` only after choosing an explicit grace policy. If unset or non-positive, receipts are still signed for audit/transport but are not valid for offline grace verification.
+
+Run `php artisan platform:license:revocations:export` to write a signed snapshot containing revoked and suspended licence IDs to protected storage. Set `LICENSE_REVOCATION_SNAPSHOT_TTL_HOURS` before exporting; without a positive value, the command fails closed. Configure `LICENSE_REVOCATION_SNAPSHOT_PATH` only to a protected path outside the public web root. Distribute the exported snapshot to offline clients through an authenticated update channel.
+
+The verifier requires a valid receipt, a valid signed snapshot, an unexpired receipt and snapshot, a snapshot generated no earlier than the receipt activation, and absence of the licence ID from the snapshot. A new revocation may remain unknown to disconnected clients until they receive a newer snapshot. Snapshot TTL bounds freshness, but does not provide instantaneous offline revocation.
+
+The platform provides the signed document primitives and export command; a customer application must still implement secure public-key-only verification, snapshot delivery/update and clock-tamper handling before claiming production offline enforcement.
+
+## Remaining licensing work
+
+- Customer client integration for public-key-only receipt/snapshot verification and secure snapshot refresh.
 - Key export/rotation tooling and deployment guidance for public verification keys.
 - Concurrency tests against MySQL/MariaDB, not only SQLite feature tests.
 - Final commercial choices: lifetime vs recurring terms, default installation limits, trial policy, grace duration and pricing.
-
+- Reissue and customer self-service transfer workflows.
 No license failure may delete customer data or prevent backup/export. Do not treat license checks as a data hostage mechanism.
 
 
