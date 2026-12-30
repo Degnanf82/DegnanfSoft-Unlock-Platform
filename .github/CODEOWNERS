@@ -1,0 +1,12 @@
+# Require the repository owner to review all proposed changes.
+* @Degnanf82
+
+# Explicitly protect security, licensing, payment and deployment-sensitive areas.
+ /SECURITY.md @Degnanf82
+/.github/ @Degnanf82
+/app/ @Degnanf82
+/config/ @Degnanf82
+/database/ @Degnanf82
+/docs/LICENSING.md @Degnanf82
+/docs/SECURITY.md @Degnanf82
+/routes/ @Degnanf82
