@@ -21,7 +21,7 @@ A self-hostable, commercially licensable platform for managing legitimate device
 - Multi-language, multi-currency, configurable tax and business settings.
 - Telegram bot notifications as an optional integration.
 - Installation wizard, health checks, backup/restore and versioned updates.
-- Proprietary licensing with signed offline documents and optional online activation.
+- Application licensing with signed offline documents and optional online activation.
 
 ## Technology direction
 
@@ -37,13 +37,14 @@ The preferred application shape is a **modular monolith**: one deployable applic
 - docs/SECURITY.md — security, privacy and abuse-prevention requirements.
 - docs/DEPLOYMENT.md — hosting and self-hosting deployment targets.
 - docs/DATABASE.md — initial database schema and data boundaries.
-- docs/LICENSING.md — licensing, signing keys and activation boundaries.
+- docs/LICENSING.md — source-code and application licensing.
+- docs/CONTRIBUTOR_RIGHTS.md — contributor rights and dual-licensing gate.
 
 ## Development status
 
 **Phases 1–6 are merged.** The application includes Laravel foundation, customer/staff identity and permissions, verified service catalogue, customer order lifecycle with owner-authority consent, provider-neutral payment/refund ledger, customer email notifications and a CLI installer/preflight. The last Phase 6 baseline passed 37 tests / 152 assertions on PHP 8.3/8.4 and migration checks on MySQL 8.0/MariaDB 11.4.
 
-**Phase 7 licensing foundation and administration are merged.** Ed25519 licence issuance, one-time licence-key display, hashed key storage, offline signature/expiry verification, online activation/heartbeat/deactivation, audited licence suspension/revocation and installation deactivation are implemented. Activation returns a signed receipt, and administrators can export signed revocation snapshots. The latest licensing PRs passed the PHP 8.3/8.4 test matrix and MySQL 8.0/MariaDB 11.4 migration checks.
+**Phase 7 licensing foundation and administration are merged.** Ed25519 licence issuance, one-time licence-key display, hashed key storage, offline signature/expiry verification, online activation/heartbeat/deactivation, audited licence suspension/revocation and installation deactivation are implemented. Activation returns a signed receipt, and administrators can export signed revocation snapshots.
 
 Still outstanding: customer-side verification of signed receipts and revocation snapshots, secure snapshot delivery/refresh and clock-tamper handling, signing-key rotation/export/recovery, concurrency tests on real MySQL/MariaDB operations, Composer lock-file pinning, automated backup/restore, representative cPanel/Plesk and VPS deployment tests, production SMTP verification, MFA implementation and a concrete payment-provider sandbox integration. No production hosting certification, complete offline client enforcement or live payment integration is claimed.
 
@@ -51,6 +52,8 @@ Still outstanding: customer-side verification of signed receipts and revocation 
 
 The platform is for services performed with the device owner's authority and by appropriately authorized providers. It must not offer or facilitate theft, fraud, unauthorized account access, security-control circumvention, anti-theft/activation-lock/FRP bypass, or alteration of device identifiers such as IMEI.
 
-## License
+## Source-code licence and commercial option
 
-Source-code licensing and commercial distribution terms have not yet been selected. Do not assume this repository is open source or redistribute it until a license is approved.
+The source code is licensed under **GNU AGPL-3.0-or-later**; see [LICENSE](LICENSE). The copyright holder may separately offer a commercial licence under a written agreement. Commercial pricing and terms have not been set.
+
+Third-party contributions require a legally reviewed CLA or equivalent rights arrangement before they can be included in the dual-licensing programme. Until that process is adopted and published, external code contributions must not be merged for commercial relicensing. See [docs/LICENSING.md](docs/LICENSING.md) and [docs/CONTRIBUTOR_RIGHTS.md](docs/CONTRIBUTOR_RIGHTS.md).
