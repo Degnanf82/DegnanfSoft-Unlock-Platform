@@ -135,6 +135,69 @@ class OfflineLicensingTest extends TestCase
         $this->assertSame(SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES, strlen(base64_decode($keyring['command-test-key'], true)));
     }
 
+    public function test_activation_receipt_requires_configured_grace_and_fresh_signed_revocation_snapshot(): void
+    {
+        $this->configureTestKeypair();
+        $issued = app(LicenseIssuer::class)->issue([
+            'customer_name' => 'Example Customer',
+            'customer_email' => 'licenses@example.test',
+            'plan_code' => 'standard',
+            'starts_at' => now()->subMinute()->toDateTimeString(),
+            'expires_at' => null,
+            'max_installations' => 1,
+            'features' => ['catalogue'],
+        ]);
+
+        config([
+            'licensing.offline_grace_hours' => 24,
+            'licensing.revocation_snapshot_ttl_hours' => 12,
+        ]);
+
+        $documents = app(\App\Services\Licensing\LicenseOfflineDocumentService::class);
+        $receipt = $documents->activationReceipt($issued->license, (string) Str::ulid(), \Carbon\CarbonImmutable::now());
+        $snapshot = $documents->createRevocationSnapshot([]);
+
+        $this->assertTrue($documents->verifyActivationReceipt($receipt, $snapshot));
+
+        $tampered = $receipt;
+        $tampered['payload']['plan_code'] = 'tampered';
+        $this->assertFalse($documents->verifyActivationReceipt($tampered, $snapshot));
+
+        $revoked = $documents->createRevocationSnapshot([$issued->license->license_id]);
+        $this->assertFalse($documents->verifyActivationReceipt($receipt, $revoked));
+
+        $expiredSnapshot = $snapshot;
+        $expiredSnapshot['payload']['valid_until'] = now()->subMinute()->toIso8601String();
+        $expiredSnapshot['signature'] = app(\App\Services\Licensing\LicenseSigner::class)->sign($expiredSnapshot['payload']);
+        $this->assertFalse($documents->verifyActivationReceipt($receipt, $expiredSnapshot));
+    }
+
+    public function test_offline_receipt_is_not_accepted_when_grace_policy_is_unset(): void
+    {
+        $this->configureTestKeypair();
+        config([
+            'licensing.offline_grace_hours' => null,
+            'licensing.revocation_snapshot_ttl_hours' => 12,
+        ]);
+
+        $issued = app(LicenseIssuer::class)->issue([
+            'customer_name' => 'Example Customer',
+            'customer_email' => 'licenses@example.test',
+            'plan_code' => 'standard',
+            'starts_at' => now()->subMinute()->toDateTimeString(),
+            'expires_at' => null,
+            'max_installations' => null,
+            'features' => [],
+        ]);
+
+        $documents = app(\App\Services\Licensing\LicenseOfflineDocumentService::class);
+        $receipt = $documents->activationReceipt($issued->license, (string) Str::ulid(), \Carbon\CarbonImmutable::now());
+        $snapshot = $documents->createRevocationSnapshot([]);
+
+        $this->assertNull($receipt['payload']['offline_valid_until']);
+        $this->assertFalse($documents->verifyActivationReceipt($receipt, $snapshot));
+    }
+
     private function configureTestKeypair(): void
     {
         $directory = storage_path('framework/testing/license-keys-'.Str::random(8));
