@@ -45,18 +45,18 @@ Run `php artisan platform:license:revocations:export` to write a signed snapshot
 
 The verifier requires a valid receipt, a valid signed snapshot, an unexpired receipt and snapshot, a snapshot generated no earlier than the receipt activation, and absence of the licence ID from the snapshot. A new revocation may remain unknown to disconnected clients until they receive a newer snapshot. Snapshot TTL bounds freshness, but does not provide instantaneous offline revocation.
 
-The platform provides the signed document primitives and export command; a customer application must still implement secure public-key-only verification, snapshot delivery/update and clock-tamper handling before claiming production offline enforcement.
+The platform provides signed activation receipts, signed revocation-snapshot export and server-side document validation. A customer application must still implement secure public-key-only verification, authenticated snapshot delivery/refresh and clock-tamper handling before claiming production offline enforcement.
 
 ## Remaining licensing work
 
 - Customer client integration for public-key-only receipt/snapshot verification and secure snapshot refresh.
-- Key export/rotation tooling and deployment guidance for public verification keys.
+- Key export/rotation/recovery tooling and deployment guidance for public verification keys.
 - Concurrency tests against MySQL/MariaDB, not only SQLite feature tests.
 - Final commercial choices: lifetime vs recurring terms, default installation limits, trial policy, grace duration and pricing.
 - Reissue and customer self-service transfer workflows.
-No license failure may delete customer data or prevent backup/export. Do not treat license checks as a data hostage mechanism.
 
+No licence failure may delete customer data or prevent backup/export. Do not treat licence checks as a data-hostage mechanism.
 
-## Administrative controls (review branch)
+## Administrative controls
 
-The permission-protected administrator screen lists issued licences and active installation counts. Administrators with `licenses.manage` can suspend an active licence, permanently revoke a non-revoked licence, and deactivate an individual installation to release its slot for a customer transfer. Each action requires a reason and creates an audit event. Revocation also marks all active installations revoked. There is no reactivation or key-reissue action in this interface; these require a separate reviewed workflow. Revocation immediately blocks online heartbeat checks, but offline documents already copied to a customer system cannot learn about revocation until a signed revocation mechanism is implemented.
+The permission-protected administrator screen lists issued licences and active installation counts. Administrators with `licenses.manage` can suspend an active licence, permanently revoke a non-revoked licence, and deactivate an individual installation to release its slot for a customer transfer. Each action requires a reason and creates an audit event. Revocation also marks all active installations revoked. There is no reactivation or key-reissue action in this interface; these require a separate reviewed workflow. Revocation immediately blocks online heartbeat checks. Offline clients learn of revocations only when they receive a newer signed snapshot.
