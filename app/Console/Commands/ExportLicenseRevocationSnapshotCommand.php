@@ -19,7 +19,7 @@ class ExportLicenseRevocationSnapshotCommand extends Command
         try {
             $snapshot = $documents->createRevocationSnapshot(
                 SoftwareLicense::query()
-                    ->where('status', LicenseStatus::Revoked)
+                    ->whereIn('status', [LicenseStatus::Revoked, LicenseStatus::Suspended])
                     ->pluck('license_id')
                     ->all(),
             );
