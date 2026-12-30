@@ -98,6 +98,11 @@ class LicenseActivationService
                 'license_id' => $license->license_id,
                 'activation_id' => $activation->activation_id,
                 'activation_token' => $activationToken,
+                'activation_receipt' => app(LicenseOfflineDocumentService::class)->activationReceipt(
+                    $license,
+                    $activation->activation_id,
+                    $activation->activated_at,
+                ),
                 'status' => 'active',
                 'activated_at' => $activation->activated_at?->toIso8601String(),
             ];
