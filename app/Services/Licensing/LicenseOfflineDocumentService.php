@@ -17,6 +17,11 @@ class LicenseOfflineDocumentService
         $graceHours = config('licensing.offline_grace_hours');
         $graceHours = is_numeric($graceHours) && (int) $graceHours > 0 ? (int) $graceHours : null;
 
+        $offlineUntil = $graceHours === null ? null : $activatedAt->addHours($graceHours);
+        if ($offlineUntil !== null && $license->expires_at !== null && $license->expires_at->lessThan($offlineUntil)) {
+            $offlineUntil = $license->expires_at;
+        }
+
         $payload = [
             'document_type' => 'activation_receipt',
             'license_id' => $license->license_id,
@@ -25,7 +30,7 @@ class LicenseOfflineDocumentService
             'features' => $license->features ?? [],
             'license_expires_at' => $license->expires_at?->toIso8601String(),
             'activated_at' => $activatedAt->toIso8601String(),
-            'offline_valid_until' => $graceHours === null ? null : $activatedAt->addHours($graceHours)->toIso8601String(),
+            'offline_valid_until' => $offlineUntil?->toIso8601String(),
             'key_id' => (string) config('licensing.active_key_id'),
         ];
 
@@ -48,7 +53,10 @@ class LicenseOfflineDocumentService
             || ($snapshot['document_type'] ?? null) !== 'revocation_snapshot'
             || ! is_array($snapshot['revoked_license_ids'] ?? null)
             || ! is_string($snapshot['valid_until'] ?? null)
-            || ! is_string($snapshot['key_id'] ?? null)) {
+            || ! is_string($snapshot['generated_at'] ?? null)
+            || ! is_string($snapshot['key_id'] ?? null)
+            || ! array_is_list($snapshot['revoked_license_ids'])
+            || count(array_filter($snapshot['revoked_license_ids'], 'is_string')) !== count($snapshot['revoked_license_ids'])) {
             return false;
         }
 
@@ -60,11 +68,17 @@ class LicenseOfflineDocumentService
 
             $receiptUntil = CarbonImmutable::parse($payload['offline_valid_until']);
             $snapshotUntil = CarbonImmutable::parse($snapshot['valid_until']);
+            $activatedAt = CarbonImmutable::parse($payload['activated_at'] ?? '');
+            $snapshotGeneratedAt = CarbonImmutable::parse($snapshot['generated_at']);
+            $licenseExpiresAt = isset($payload['license_expires_at']) ? CarbonImmutable::parse($payload['license_expires_at']) : null;
         } catch (\Throwable) {
             return false;
         }
 
-        if ($receiptUntil->isPast() || $snapshotUntil->isPast()) {
+        if ($receiptUntil->isPast() || $snapshotUntil->isPast()
+            || $snapshotGeneratedAt->lessThan($activatedAt)
+            || ($licenseExpiresAt !== null && $licenseExpiresAt->isPast())
+            || $receiptUntil->greaterThan($licenseExpiresAt ?? $receiptUntil)) {
             return false;
         }
 
