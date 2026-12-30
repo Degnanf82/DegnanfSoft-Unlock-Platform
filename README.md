@@ -4,7 +4,8 @@ A self-hostable, commercially licensable platform for managing legitimate device
 
 ## Product principles
 
-- No AI features, AI APIs, agents, tokens or recurring AI costs.
+- AI features and integrations are optional: contributors may propose and implement them when they add value.
+- No paid AI API, token usage or recurring AI infrastructure is a mandatory dependency; any optional AI costs must be clearly disclosed.
 - Independent product and repository. No code or credentials shared with other DegnanfSoft projects.
 - Deployable on compatible PHP shared hosting and on a VPS or privately managed server.
 - Responsive customer storefront and administration portal.
@@ -47,6 +48,10 @@ The preferred application shape is a **modular monolith**: one deployable applic
 **Phase 7 licensing foundation and administration are merged.** Ed25519 licence issuance, one-time licence-key display, hashed key storage, offline signature/expiry verification, online activation/heartbeat/deactivation, audited licence suspension/revocation and installation deactivation are implemented. Activation returns a signed receipt, and administrators can export signed revocation snapshots.
 
 Still outstanding: customer-side verification of signed receipts and revocation snapshots, secure snapshot delivery/refresh and clock-tamper handling, signing-key rotation/export/recovery, concurrency tests on real MySQL/MariaDB operations, Composer lock-file pinning, automated backup/restore, representative cPanel/Plesk and VPS deployment tests, production SMTP verification, MFA implementation and a concrete payment-provider sandbox integration. No production hosting certification, complete offline client enforcement or live payment integration is claimed.
+
+## Sponsorship
+
+If this project is useful to you, you can support its ongoing maintenance through [GitHub Sponsors](https://github.com/sponsors/Degnanf82). Sponsorship is voluntary and does not purchase support, priority, features, a commercial licence or any other entitlement unless a separate written agreement explicitly says so.
 
 ## Safety and lawful-use boundary
 
