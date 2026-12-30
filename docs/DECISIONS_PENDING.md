@@ -11,15 +11,17 @@ These items are intentionally open. Resolve them with evidence and record the de
 - Background tasks: synchronous/database-backed baseline; cron optional for scheduled work; no mandatory Redis or persistent worker.
 - Email delivery: SMTP baseline and optional provider adapters.
 - File storage: local filesystem baseline outside public web root; optional S3-compatible adapter only if justified.
-- Hosting compatibility: test actual shared-hosting accounts for PHP web/CLI parity, required extensions, document-root control, database versions, outbound HTTPS, cron and file permissions.
+- Hosting compatibility: test actual shared-hosting accounts for PHP web/CLI parity, required extensions, database versions, outbound HTTPS, cron and file permissions.
 
 ## Commercial
 
-- Exact license model, pricing, activation limits, transfer policy and offline grace period.
+- **Source-code licence:** decided — AGPL-3.0-or-later, with a separate commercial licence available by written agreement from the copyright holder where sufficient rights exist.
+- Commercial agreement wording, pricing, billing model, support, permitted use and any commercial limits remain undecided.
+- CLA or equivalent contributor rights agreement and legal review are required before accepting external code contributions for dual licensing.
+- Application licence lifetime vs recurring terms, default installation limits, trial policy and offline grace period remain undecided.
 - Whether wallet/credits is included in the first commercial release.
 - Initial payment providers and supported countries.
 - Product name/trademark review and final brand assets.
-- Source-code distribution and end-user license terms.
 
 ## Compliance and operations
 
@@ -27,6 +29,7 @@ These items are intentionally open. Resolve them with evidence and record the de
 - UK privacy, consumer, refund, tax and payment compliance review.
 - Data retention schedule and account deletion workflow.
 - Supported hosting test matrix and release support policy.
+- Complete historical secret scan and GitHub branch-protection/ruleset enforcement before public release.
 
 ## Rule
 
