@@ -20,15 +20,19 @@ class LicenseAdminTest extends TestCase
     public function test_customer_cannot_access_license_administration(): void
     {
         $customer = User::factory()->create();
-        $this->actingAs($customer)->get('/admin/licenses')->assertForbidden();
+        $this->actingAs($customer)
+            ->withSession(['auth.session_version' => $customer->session_version])
+            ->get('/admin/licenses')
+            ->assertForbidden();
     }
 
     public function test_administrator_can_suspend_revoke_and_deactivate_installations_with_audit_events(): void
     {
         $admin = User::factory()->create();
         $role = Role::query()->create(['name' => 'Administrator', 'slug' => 'administrator']);
+        $adminAccess = Permission::query()->create(['name' => 'Access administration', 'slug' => 'admin.access']);
         $permission = Permission::query()->create(['name' => 'Manage software licences', 'slug' => 'licenses.manage']);
-        $role->permissions()->attach($permission);
+        $role->permissions()->attach([$adminAccess->getKey(), $permission->getKey()]);
         $admin->roles()->attach($role);
 
         $license = SoftwareLicense::query()->create([
@@ -61,6 +65,7 @@ class LicenseAdminTest extends TestCase
         ]);
 
         $this->actingAs($admin)
+            ->withSession(['auth.session_version' => $admin->session_version])
             ->get('/admin/licenses')
             ->assertOk()
             ->assertSee('Test Customer');
@@ -93,8 +98,9 @@ class LicenseAdminTest extends TestCase
     {
         $admin = User::factory()->create();
         $role = Role::query()->create(['name' => 'Administrator', 'slug' => 'administrator']);
+        $adminAccess = Permission::query()->create(['name' => 'Access administration', 'slug' => 'admin.access']);
         $permission = Permission::query()->create(['name' => 'Manage software licences', 'slug' => 'licenses.manage']);
-        $role->permissions()->attach($permission);
+        $role->permissions()->attach([$adminAccess->getKey(), $permission->getKey()]);
         $admin->roles()->attach($role);
 
         $license = SoftwareLicense::query()->create([
@@ -122,6 +128,7 @@ class LicenseAdminTest extends TestCase
         ]);
 
         $this->actingAs($admin)
+            ->withSession(['auth.session_version' => $admin->session_version])
             ->post(route('admin.licenses.activations.deactivate', $activation), ['reason' => 'Customer moved to new server'])
             ->assertRedirect();
 
