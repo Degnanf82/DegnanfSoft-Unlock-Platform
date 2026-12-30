@@ -39,9 +39,14 @@ The activation secret is random, stored only as a SHA-256 hash and returned only
 
 - Signed activation receipts with a configurable offline grace policy.
 - A signed revocation snapshot or documented online-only revocation guarantee.
-- Administrative suspend/revoke/reissue workflows and customer self-service transfer.
+- Administrative suspend/revoke and installation deactivation for controlled transfers are implemented in the current review branch. Reissue and customer self-service transfer remain outstanding.
 - Key export/rotation tooling and deployment guidance for public verification keys.
 - Concurrency tests against MySQL/MariaDB, not only SQLite feature tests.
 - Final commercial choices: lifetime vs recurring terms, default installation limits, trial policy, grace duration and pricing.
 
 No license failure may delete customer data or prevent backup/export. Do not treat license checks as a data hostage mechanism.
+
+
+## Administrative controls (review branch)
+
+The permission-protected administrator screen lists issued licences and active installation counts. Administrators with `licenses.manage` can suspend an active licence, permanently revoke a non-revoked licence, and deactivate an individual installation to release its slot for a customer transfer. Each action requires a reason and creates an audit event. Revocation also marks all active installations revoked. There is no reactivation or key-reissue action in this interface; these require a separate reviewed workflow. Revocation immediately blocks online heartbeat checks, but offline documents already copied to a customer system cannot learn about revocation until a signed revocation mechanism is implemented.
